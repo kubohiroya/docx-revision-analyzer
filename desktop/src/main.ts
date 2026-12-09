@@ -491,9 +491,8 @@ const SMOKE_INTERACTION_JS = `(async () => {
   document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
   out.minimapCorner = v.state("flow").corner === "tr";
   document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
-  document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
   mm.dispatchEvent(new MouseEvent("mouseleave"));
-  out.minimapCornerBack = v.state("flow").corner === "bl";
+  out.minimapCornerBack = v.state("flow").corner === "br";
   v.zoom("flow", 3);
   const mr = mm.getBoundingClientRect();
   mm.dispatchEvent(p("pointerdown", mr.left + mr.width * 0.75, mr.top + mr.height * 0.5));
@@ -503,12 +502,12 @@ const SMOKE_INTERACTION_JS = `(async () => {
   mm.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   const fit = v.state("flow");
   out.minimapDoubleClickFits = fit.zoom < 3 && fit.left === 0 && fit.top === 0;
-  // ミニマップの内側の辺 (左下にあるときは右の辺) をドラッグして大きくする
+  // ミニマップの内側の辺 (右下にあるときは左の辺) をドラッグして大きくする
   const w0 = mm.getBoundingClientRect().width;
   const er = mm.getBoundingClientRect();
-  mm.dispatchEvent(p("pointerdown", er.right - 2, er.top + er.height / 2));
-  mm.dispatchEvent(p("pointermove", er.right + 58, er.top + er.height / 2));
-  mm.dispatchEvent(p("pointerup", er.right + 58, er.top + er.height / 2));
+  mm.dispatchEvent(p("pointerdown", er.left + 2, er.top + er.height / 2));
+  mm.dispatchEvent(p("pointermove", er.left - 58, er.top + er.height / 2));
+  mm.dispatchEvent(p("pointerup", er.left - 58, er.top + er.height / 2));
   out.minimapResize = mm.getBoundingClientRect().width > w0 + 20;
   // スプリッターで左右の幅を変える
   v.selectFlowPage(1, 0);
