@@ -529,7 +529,7 @@ only downloaded for analysis. Download the macOS or Windows installer from the [
 **Moving around the figures.** Drag the chart or the flow to move it; Ctrl / ⌘ + wheel (or a trackpad pinch) zooms
 around the pointer, while the wheel alone scrolls as usual. The buttons at the top right show the zoom and switch to
 "Fit" (the whole figure) or "100%". Each figure keeps its zoom when it is redrawn (for example after changing a
-setting). The minimap at the bottom left shows the whole figure and the visible area: click or drag in it to move the
+setting). The minimap (bottom left in the chart, bottom right in the flow) shows the whole figure and the visible area: click or drag in it to move the
 view, double-click to show everything, drag its inner edge to resize it, or hover over it and press an arrow key to
 move it to another corner (its size and corner are remembered). In the flow, clicking a page highlights it with a
 thick border and shows it enlarged on the right (clicking an annotated part also shows its popup). ↑ ↓ move to the

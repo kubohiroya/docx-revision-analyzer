@@ -154,7 +154,7 @@ export class FigureViewer {
       actual: button("100%", S.zoom100, () => this.setZoom(1)),
     };
     this.bar.append(this.buttons.out, this.zoomLabel, this.buttons.in, this.buttons.fit, this.buttons.actual);
-    this.minimap = new Minimap(this, hooks);
+    this.minimap = new Minimap(this, hooks, kind === "flow" ? "br" : "bl");
     this.left.append(this.viewport, this.bar, this.minimap.el);
     host.append(this.left);
     if (kind === "flow") {
@@ -681,7 +681,9 @@ class Minimap {
 
   constructor(
     private readonly viewer: FigureViewer,
-    private readonly hooks: ViewerHooks
+    private readonly hooks: ViewerHooks,
+    /** 設定が無いときの隅 (フローは左の列と重ならないよう右下) */
+    private readonly defaultCorner: Corner = "bl"
   ) {
     this.el = div("minimap");
     this.el.title = hooks.strings().minimapHint;
@@ -696,7 +698,7 @@ class Minimap {
 
   private prefs(): MinimapPrefs {
     const p = this.hooks.prefs().minimap;
-    return { width: clamp(this.dragWidth ?? p?.width ?? 200, MINIMAP_MIN, MINIMAP_MAX), corner: p?.corner ?? "bl" };
+    return { width: clamp(this.dragWidth ?? p?.width ?? 200, MINIMAP_MIN, MINIMAP_MAX), corner: p?.corner ?? this.defaultCorner };
   }
 
   private save(p: MinimapPrefs): void {
