@@ -4,7 +4,9 @@
 #    https://github.com/<repo>/releases/download/desktop-latest/latest*.yml を読む
 #  - desktop-latest はプレリリースなので、リポジトリの「Latest」のリリース (ライブラリの vX.Y.Z) には影響しない。
 #    配布物そのものは latest*.yml の絶対 URL で、各版のリリース (desktop-vX.Y.Z) から落とす
-#  - 手動実行 (workflow_dispatch) では、指定したタグ (公開済みのもの) でやり直す
+#  - デスクトップ版の配布系統は1つだけ。リリースのプレリリース指定の有無にかかわらず、公開した desktop-v* を配信する
+#  - リリースの公開で動いたときは、参照先の版より古い版では参照先を戻さない (古い版を後から公開した場合など)
+#  - 手動実行 (workflow_dispatch) では、指定したタグ (公開済みのもの) でやり直す (古い版への向け直しもできる)
 name: Desktop update feed
 
 on:
@@ -23,7 +25,7 @@ jobs:
   feed:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (startsWith(github.event.release.tag_name, 'desktop-v') && !github.event.release.prerelease)
+      startsWith(github.event.release.tag_name, 'desktop-v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +34,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          EVENT: ${{ github.event_name }}
         run: |
           [[ "$TAG" == desktop-v* ]] || { echo "not a desktop release: $TAG"; exit 1; }
           [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = "false" ] || { echo "$TAG is not published"; exit 1; }
@@ -39,6 +42,14 @@ jobs:
           gh release download "$TAG" --pattern 'latest*.yml' --dir feed
           # 下書きの時点で書き換えてあるはずだが、念のため (書き換え済みならそのまま)
           node desktop/scripts/update-feed.mjs "$TAG" feed/latest*.yml --repo "$GITHUB_REPOSITORY"
+          if [ "$EVENT" = "release" ]; then
+            current=$(gh release download desktop-latest --pattern latest-mac.yml --output - 2>/dev/null | sed -n 's/^version: *//p' || true)
+            new="${TAG#desktop-v}"
+            if [ -n "$current" ] && [ "$current" != "$new" ] && [ "$(printf '%s\n%s\n' "$current" "$new" | sort -V | tail -n1)" = "$current" ]; then
+              echo "desktop-latest is already on $current; not moving it back to $new (run this workflow manually to re-point it)"
+              exit 0
+            fi
+          fi
           if ! gh release view desktop-latest >/dev/null 2>&1; then
             gh release create desktop-latest --prerelease --latest=false --target "$GITHUB_SHA" \
               --title "Desktop app update feed" \

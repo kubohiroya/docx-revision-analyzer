@@ -5,35 +5,33 @@ English | [日本語](./README.ja.md)
 
 ## Download the desktop app
 
-| Your computer | v0.3.0 (regular release) | v0.5.0 (manual prerelease download) |
-|---|---|---|
-| macOS (Apple Silicon / Intel) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.3.0/Docx-Revision-Analyzer-0.3.0-universal.dmg) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) |
-| Windows (x64 / ARM64) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.3.0/Docx-Revision-Analyzer-Setup-0.3.0.exe) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| Your computer | Latest version v0.5.0 |
+|---|---|
+| macOS (Apple Silicon / Intel) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) |
+| Windows (x64 / ARM64) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
 
 Open or drop a .docx to use the app. It runs without Node.js or the command line.
-The v0.5.0 prerelease lets you search saved versions for past Word changes and comments, open their original passages,
-and find corresponding locations in another version. It also imports versions from OneDrive / SharePoint. [Release notes](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0)
-The regular release and the automatic update feed are on v0.3.0. [Installation guide](docs/installation.md#desktop-app)
+Compare saved versions, search them for past Word changes and comments, and import versions from OneDrive / SharePoint.
+[Release notes](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) · [Installation guide](docs/installation.md#desktop-app)
+The desktop app has a single release channel. The Windows app installs new versions through automatic updates. The Mac app is not yet signed with a Developer ID, so automatic updates do not work there; download each new version manually.
 
 The desktop user manual covers preparing Word files, comparing saved versions, searching history, and sharing HTML reports. [English](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/) · [日本語](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/)
 
-The v0.5.0 Mac app is ad hoc signed and has not been notarized by Apple. Open the DMG, drag the app into **Applications**,
+The Mac app is ad hoc signed and has not been notarized by Apple. Open the DMG, drag the app into **Applications**,
 and try opening it there. If macOS blocks it, choose **System Settings → Privacy & Security → Open Anyway** for
 **Docx Revision Analyzer**, then confirm. [macOS first-launch steps](docs/installation.md#first-launch-on-macos)
 
 ### Export a saved-version comparison as HTML
 
-In v0.5.0, follow these steps.
+Follow these steps.
 
 1. In **Saved versions**, choose files or folders to open **Review changes and comments**.
 2. Use **Version branches** to select a branch and interval if needed. In **Change list**, check **Export** for the changes to include.
 3. Select **HTML preview**, then **Save HTML…**.
 
-The screenshot shows the development build.
+![Review with versions in scope, chart thumbnails, matched and total changes, and added and deleted character counts](docs/images/html-export/en-review.png)
 
-![Development build review with versions in scope, chart thumbnails, matched and total changes, and added and deleted character counts](docs/images/html-export/en-review.png)
-
-[Step-by-step instructions for v0.5.0 and earlier versions](docs/usage.md#export-a-saved-version-comparison-as-html) ·
+[Step-by-step instructions](docs/usage.md#export-a-saved-version-comparison-as-html) ·
 [Using the saved-version branch timeline](docs/usage.md#saved-version-branch-timeline)
 
 ## Download the CLI (v2.0.0)

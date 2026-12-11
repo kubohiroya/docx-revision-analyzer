@@ -4,6 +4,7 @@
 #    下書きを作ったり、electron-builder の既定のタグ名 vX.Y.Z (ライブラリのリリースと同じ形) を使ったりしないため)
 #  - 自動更新の情報 (latest*.yml) の配布物の名前は、そのリリースのダウンロード用の絶対 URL に書き換えておく。
 #    下書きを公開すると、desktop-update-feed.yml が自動更新の参照先 (プレリリース desktop-latest) にこれを置く
+#  - デスクトップ版の配布系統は1つだけ (プレビューと通常配布を分けない)。公開したすべての desktop-v* が自動更新で配信される
 #  - 手動実行 (workflow_dispatch) では公開せず、配布物を Actions の成果物として残す
 # macOS で配布用証明書を指定しない場合はアドホック署名する。配布用署名と公証の Secrets は desktop/DISTRIBUTION.md を参照。
 name: Desktop release
@@ -125,6 +126,6 @@ jobs:
             gh release upload "$tag" dist-release/* --clobber
           else
             gh release create "$tag" dist-release/* --draft --verify-tag \
-              --title "Docx Revision Analyzer $version (desktop preview)" \
-              --notes "Desktop app $version. Write the release notes, check the files, then publish (do not set it as the latest release)."
+              --title "Docx Revision Analyzer $version (desktop)" \
+              --notes "Desktop app $version. Write the release notes, check the files, then publish as a regular release (not a pre-release) without setting it as the latest release."
           fi
