@@ -77,6 +77,9 @@ const replies = async (file) =>
   fs.writeFileSync(doc, await withComments(["Cite a source."]));
   fs.writeFileSync(next, await withComments(["Cite a source.", "Shorten this paragraph."]));
   const userData = path.join(tmp, "user-data-local");
+  // Exercise the opt-in receipt-writing workflow with its own settings directory.
+  fs.mkdirSync(userData);
+  fs.writeFileSync(path.join(userData, "settings.json"), JSON.stringify({ watchArchiveOnly: false }));
   const r = spawnSync(electron, [dir], {
     stdio: "inherit",
     env: { ...process.env, DRA_SMOKE_FILE: doc, DRA_SMOKE_WATCH_NEXT: next, DRA_SMOKE_OUT: out, DRA_USER_DATA: userData, DRA_SMOKE_SAVED: saved },

@@ -302,9 +302,9 @@ export function renderSavedVersionReport(
   trace.section.classList.add("report-versions");
   const selectedNames = el("span", undefined, "report-selected-names report-collapsed-summary");
   trace.toggle.append(selectedNames);
-  state.table ??= { sort: "modifiedAt", descending: false, widths: [] };
+  state.table ??= { sort: report.confirmedDraftOrder ? "draftOrder" : "modifiedAt", descending: false, widths: [] };
   const table = reportVersionTable(drafts, report.lang, traceTitle, state.table,
-    review || drafts.length > 2 ? changeTargets : undefined, review?.figures);
+    review || drafts.length > 2 ? changeTargets : undefined, review?.figures, report.confirmedDraftOrder);
   trace.body.append(table.wrapper);
 
   function changeTargets(next: number[]): void {

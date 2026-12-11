@@ -42,9 +42,15 @@ export function listCommentHistory(archive: WatchArchive): CommentHistoryRow[] {
     for (const tag of commentReferences(comment.text, comment.links).tags) tags.add(tag);
     tagsByRoot.set(root, tags);
   }
+  const pendingReceipts = new Set(archive.receipts().pending.map(({ key }) => key));
   return [...states.values()]
     .filter(({ comment }) => !isReceipt(comment) && rootKey(comment, byKey) === comment.key)
-    .map((state) => ({ ...state, members: membersByRoot.get(state.key) ?? [], tags: [...(tagsByRoot.get(state.key) ?? [])] }));
+    .map((state) => ({
+      ...state,
+      members: membersByRoot.get(state.key) ?? [],
+      tags: [...(tagsByRoot.get(state.key) ?? [])],
+      receiptPending: pendingReceipts.has(state.key),
+    }));
 }
 
 export function observedVersion(event: CommentEvent, versions: SnapshotEntry[]): SnapshotEntry | undefined {

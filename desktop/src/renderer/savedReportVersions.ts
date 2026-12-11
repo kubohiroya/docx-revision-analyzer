@@ -1,7 +1,7 @@
 import type { ReportDraft, SavedVersionReport } from "../reportData";
 import { el } from "./extensions";
 
-type Metric = "filename" | "createdAt" | "modifiedAt" | "archivedAt" | "size" | "characters" | "words" | "revisionCount";
+type Metric = "filename" | "draftOrder" | "createdAt" | "modifiedAt" | "archivedAt" | "size" | "characters" | "words" | "revisionCount";
 type Column = Metric | "chart";
 
 export interface VersionTableFigures {
@@ -17,14 +17,14 @@ export interface VersionTableState {
 }
 
 const labels = {
-  en: { filename: "Filename", createdAt: "Created", modifiedAt: "Modified", archivedAt: "Archived", size: "Size (B)",
+  en: { filename: "Filename", draftOrder: "Draft order", createdAt: "Created", modifiedAt: "Modified", archivedAt: "Archived", size: "Size (B)",
     characters: "Characters", words: "Words", revisionCount: "Revisions",
     revisionCountTitle: "Tracked changes recorded in the document body, including undated changes", chart: "chart", resize: "Resize column",
     openChart: (file: string) => `Open chart for ${file}`, openFlow: (file: string) => `Open flow for ${file}`,
     compare: (file: string) => `Select ${file} for comparison`,
     selectAll: "Select all rows", clearAll: "Clear row selection", partial: "Some rows selected", none: "No rows selected",
   },
-  ja: { filename: "ファイル名", createdAt: "作成日時", modifiedAt: "更新日時", archivedAt: "保管日時", size: "サイズ (B)",
+  ja: { filename: "ファイル名", draftOrder: "稿順", createdAt: "作成日時", modifiedAt: "更新日時", archivedAt: "保管日時", size: "サイズ (B)",
     characters: "文字数", words: "単語数", revisionCount: "変更履歴",
     revisionCountTitle: "本文に記録された変更履歴の件数（日付なしを含む）", chart: "chart", resize: "列幅を調整",
     openChart: (file: string) => `${file}のチャートを表示`, openFlow: (file: string) => `${file}のフローを表示`,
@@ -50,9 +50,10 @@ export function reportWordIcon(): SVGSVGElement {
 export function reportVersionTable(
   drafts: readonly ReportDraft[], lang: SavedVersionReport["lang"], label: string,
   state: VersionTableState, changeSelection?: (indices: number[]) => void, figures?: VersionTableFigures,
+  showDraftOrder = false,
 ) {
   const strings = labels[lang];
-  const columns: Column[] = ["filename", "createdAt"];
+  const columns: Column[] = showDraftOrder ? ["filename", "draftOrder", "createdAt"] : ["filename", "createdAt"];
   if (figures) columns.push("chart");
   columns.push("modifiedAt");
   if (drafts.some((draft) => draft.archivedAt)) columns.push("archivedAt");
@@ -97,7 +98,8 @@ export function reportVersionTable(
       ? [...selectedIndices].filter(item => item !== index) : [...selectedIndices, index]);
   }
 
-  function value(draft: ReportDraft, column: Metric) {
+  function value(draft: ReportDraft, column: Metric, index: number) {
+    if (column === "draftOrder") return index + 1;
     return column === "filename" ? draft.filename ?? draft.label : draft[column];
   }
 
@@ -111,7 +113,7 @@ export function reportVersionTable(
 
   const rows = drafts.map((draft, index) => {
     const row = el("tr");
-    const name = format(value(draft, "filename"), "filename");
+    const name = format(value(draft, "filename", index), "filename");
     const cell = el("th");
     cell.scope = "row";
     const nameLabel = el("span", name);
@@ -162,7 +164,7 @@ export function reportVersionTable(
         });
         continue;
       }
-      const absolute = format(value(draft, column), column);
+      const absolute = format(value(draft, column, index), column);
       const delta = column === "characters" ? draft.characterDelta : column === "words" ? draft.wordDelta : undefined;
       const text = absolute && delta !== undefined ? `${absolute}(${signedNumbers.format(delta)})` : absolute;
       const metric = el("td", text, column.endsWith("At") ? "report-version-date" : undefined);
@@ -242,8 +244,8 @@ export function reportVersionTable(
 
   function order(): void {
     const sorted = [...rows].sort((left, right) => {
-      const a = value(left.draft, state.sort);
-      const b = value(right.draft, state.sort);
+      const a = value(left.draft, state.sort, left.index);
+      const b = value(right.draft, state.sort, right.index);
       if (a === undefined || b === undefined) return Number(a === undefined) - Number(b === undefined);
       const delta = typeof a === "number" && typeof b === "number" ? a - b : collator.compare(String(a), String(b));
       return (state.descending ? -delta : delta) || left.index - right.index;

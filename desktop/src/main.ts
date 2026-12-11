@@ -370,8 +370,10 @@ function registerIpc(): void {
   });
   ipcMain.handle("get-settings", () => loadSettings());
   ipcMain.handle("set-settings", (_e, s: AppSettings) => {
-    const turnedOn = s.checkForUpdates && !loadSettings().checkForUpdates;
-    saveSettings(s);
+    const previous = loadSettings();
+    const turnedOn = s.checkForUpdates && !previous.checkForUpdates;
+    // The watch IPC handlers own the active target and its mode.
+    saveSettings({ ...s, watchTarget: previous.watchTarget });
     if (s.checkForUpdates !== true) autoUpdater.autoInstallOnAppQuit = false;
     else if (turnedOn) checkForUpdates();
   });
@@ -635,7 +637,7 @@ async function runSmokeCapture(result: { ok: boolean; message: string }): Promis
     fs.writeFileSync(settingsFile, (await mainWindow.webContents.capturePage()).toPNG());
     console.log(`smoke: wrote ${settingsFile}`);
   }
-  stopWatching();
+  await stopWatching();
   app.exit(summary.ok ? 0 : 1);
 }
 
@@ -814,7 +816,7 @@ app.whenReady().then(() => {
 
 app.on("before-quit", () => {
   extensions?.stopAll();
-  stopWatching();
+  void stopWatching().catch((err) => console.error("watch: failed to stop", err));
   disposePages();
 });
 

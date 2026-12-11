@@ -3,12 +3,14 @@ import { historySearchLabel, historySearchPanel, type HistorySearchState } from 
 import {
   compareSavedVersions, lineageRangeText, traceLineage,
   type LineageKind, type LineageLevel, type LineageLink, type LineageRange,
-  type MatchEvidence, type SavedTextVersion, type SavedVersionLineage,
+  type MatchEvidence, type SavedTextVersion, type SavedVersionLineage, type VersionComparison,
 } from "../../../src/lib/lineage";
 import { commentReferences } from "../../../src/lib/commentReferences";
+import { compareSavedTableCells } from "../../../src/lib/savedTableCells";
 import { LineageComments, type VersionThreadOccurrence } from "../lineageComments";
 import { SavedReportAnalysis } from "../savedReport";
 import type { AppLang, CommentHistoryTarget, SavedLineageVersion } from "../shared";
+import { orderSavedVersionsForReview } from "../versionReviewPath";
 import { el, modal } from "./extensions";
 import { showCommentHistory } from "./commentHistory";
 import { savedReportExportLabel, showSavedReportExport } from "./savedReportExport";
@@ -21,11 +23,12 @@ const EN = {
   order: "Order the files from earliest to latest, then compare.", compare: "Compare", minimum: "Choose at least two saved versions.",
   working: "Reading saved versions…", missing: "This version could not be read.", noArchive: "There are no archived versions for this document.",
   earlier: "Move earlier", later: "Move later", pair: "Compare versions", unit: "Track by", paragraph: "Paragraph", sentence: "Sentence",
+  useConfirmedOrder: "Use the confirmed draft order in review and export",
   unchanged: "Show unchanged text", before: "Before", after: "After", relation: "Relationship", reordered: "Order changed",
   interval: "Changes were observed between these versions. The exact edit time and changes made and undone between saves are unknown.",
   gap: "The saved record has a gap here. Only the two available versions can be compared.",
   tracked: "These files also contain Word Track Changes. The comparison uses the visible text in each saved version.",
-  noPairs: "No matching changes to display.", evidence: "Matching evidence", candidate: "Possible source",
+  noPairs: "No changes to display for body text or headings.", evidence: "Matching evidence", candidate: "Possible source",
   sample: (shown: number, total: number) => `Showing ${shown} of ${total} candidates.`,
   limited: "The highlighted beginning and end match. The middle of this long passage has no detailed alignment.",
   timeline: "Related occurrences across versions", archivedAt: "Archived", modifiedAt: "File modified",
@@ -34,6 +37,11 @@ const EN = {
   commentAbsent: "Absent in the latest available version", commentResolved: "Resolved in this version", openThread: "Open thread",
   openOriginal: "Go to the original passage", sourceText: "Original saved text", closeSource: "Close original text",
   countThreads: (count: number) => `${count} Word comment thread(s)`,
+  tableCells: "Compare table cells", tablePosition: "Cell", emptyCell: "(Empty)",
+  tableCell: (table: number, row: number, column: number) => `Table ${table}, row ${row}, column ${column}`,
+  unmatchedTables: (count: number) => `${count} table position(s) have a different structure or an uncertain match.`,
+  noSupportedTables: "There are no tables with a confirmed cell correspondence.",
+  noCellChanges: "The cells of the matched tables are unchanged.",
   kinds: {
     retained: "Unchanged", rewritten: "Rewritten", split: "Split", merged: "Merged", copied: "Exact copy candidate",
     reappeared: "Reappearance candidate", added: "Added", removed: "No longer present", ambiguous: "Uncertain",
@@ -50,11 +58,12 @@ const LABELS: Record<AppLang, typeof EN> = { en: EN, ja: {
   order: "ファイルを古い順に並べてから比較します。", compare: "比較する", minimum: "保存版を2つ以上選んでください。",
   working: "保存版を読み込んでいます…", missing: "この保存版を読み込めませんでした。", noArchive: "この文書の保全済み保存版はありません。",
   earlier: "前へ移す", later: "後ろへ移す", pair: "比較する版", unit: "追跡単位", paragraph: "段落", sentence: "文",
+  useConfirmedOrder: "確認と書き出しに確定した稿順を使う",
   unchanged: "変更のない箇所も表示", before: "前の版", after: "次の版", relation: "対応", reordered: "並び順が変化",
   interval: "この二つの版の間で確認できた変化を示します。正確な編集時刻や、保存の間に書いて消した内容は分かりません。",
   gap: "この区間には保全記録の空白があります。確認できた両端の版を比較しています。",
   tracked: "Wordの変更履歴を含む版があります。比較には各保存版の変更を反映した本文を使います。",
-  noPairs: "表示する対応はありません。", evidence: "対応の手掛かり", candidate: "元の箇所の候補",
+  noPairs: "本文と見出しに表示する変更はありません。", evidence: "対応の手掛かり", candidate: "元の箇所の候補",
   sample: (shown, total) => `候補 ${total} 件のうち ${shown} 件を表示しています。`,
   limited: "長い文章のため、一致する先頭と末尾だけを強調しています。",
   timeline: "版をまたぐ関連箇所", archivedAt: "保管日時", modifiedAt: "ファイル更新日時",
@@ -63,6 +72,11 @@ const LABELS: Record<AppLang, typeof EN> = { en: EN, ja: {
   commentAbsent: "確認できる最新の版では消失", commentResolved: "この版で解決済み", openThread: "スレッドを開く",
   openOriginal: "元の保存版の該当箇所へ", sourceText: "当時の保存版の本文", closeSource: "元の本文を閉じる",
   countThreads: (count) => `Wordコメント ${count} 件`,
+  tableCells: "表のセルを比較する", tablePosition: "セルの位置", emptyCell: "（空欄）",
+  tableCell: (table, row, column) => `表 ${table}、${row} 行 ${column} 列`,
+  unmatchedTables: (count) => `構造が異なるか、対応が未確定の表の位置が ${count} 件あります。`,
+  noSupportedTables: "セルの対応を確認できた表はありません。",
+  noCellChanges: "対応を確認できた表のセルに変更はありません。",
   kinds: {
     retained: "継続", rewritten: "書き換え", split: "分割", merged: "結合", copied: "複製候補",
     reappeared: "再出現候補", added: "追加", removed: "消失", ambiguous: "未確定",
@@ -91,24 +105,6 @@ function option(label: string, value: string): HTMLOptionElement {
   return item;
 }
 
-function timestamp(...values: (string | undefined)[]): number {
-  for (const value of values) {
-    const parsed = value ? Date.parse(value) : NaN;
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return Number.MAX_SAFE_INTEGER;
-}
-
-function compareVersionTime(left: SavedLineageVersion, right: SavedLineageVersion): number {
-  return timestamp(left.archivedAt, left.sourceModified, left.fileCreatedAt) -
-    timestamp(right.archivedAt, right.sourceModified, right.fileCreatedAt) ||
-    (left.number ?? 0) - (right.number ?? 0) ||
-    timestamp(left.fileCreatedAt) - timestamp(right.fileCreatedAt) ||
-    left.label.localeCompare(right.label, "en", { numeric: true }) ||
-    (left.sha256 ?? "").localeCompare(right.sha256 ?? "") ||
-    (left.sourcePathHash ?? "").localeCompare(right.sourcePathHash ?? "");
-}
-
 export class SavedVersionsPane {
   private versions: SavedLineageVersion[] = [];
   private result?: SavedVersionLineage;
@@ -120,6 +116,7 @@ export class SavedVersionsPane {
   private pair = 0;
   private level: LineageLevel = "paragraph";
   private showUnchanged = false;
+  private showTableCells = true;
   private busy = false;
   private notice: "minimum" | "noArchive" | "noInputs" | undefined;
   private error = "";
@@ -127,6 +124,7 @@ export class SavedVersionsPane {
   private current?: CommentHistoryTarget & { cloud?: boolean };
   private features?: Awaited<ReturnType<typeof window.app.historyFeatures>>;
   private versionOrderConfirmed = false;
+  private useConfirmedReviewOrder = true;
   private historySearchState: HistorySearchState = {};
 
   constructor(
@@ -173,6 +171,7 @@ export class SavedVersionsPane {
       this.versions = items;
       this.historySearchState = {};
       this.versionOrderConfirmed = false;
+      this.useConfirmedReviewOrder = true;
       this.result = undefined;
       this.comments = undefined;
       this.commentVersion = undefined;
@@ -192,10 +191,8 @@ export class SavedVersionsPane {
   }
 
   private openReview(): void {
-    const ordered = this.versions.map((version, index) => ({ version, index }));
-    if (this.versions.some(version => version.source === "selected")) {
-      ordered.sort((a, b) => compareVersionTime(a.version, b.version));
-    }
+    const useConfirmedOrder = this.versionOrderConfirmed && this.useConfirmedReviewOrder;
+    const ordered = orderSavedVersionsForReview(this.versions, useConfirmedOrder);
     const versions = ordered.map(({ version }) => version);
     const lineage = compareSavedVersions(versions, { japaneseWordHints: true });
     void showSavedReportExport(
@@ -210,6 +207,7 @@ export class SavedVersionsPane {
         }
         this.draw();
       },
+      useConfirmedOrder,
     );
   }
 
@@ -232,8 +230,8 @@ export class SavedVersionsPane {
   private compare(): void {
     try {
       this.error = "";
-      this.versionOrderConfirmed = true;
       this.result = compareSavedVersions([...this.versions], { japaneseWordHints: true });
+      this.versionOrderConfirmed = true;
       this.comments = new LineageComments(this.versions, this.result);
       this.selected = undefined;
     } catch (error) {
@@ -366,7 +364,19 @@ export class SavedVersionsPane {
     };
     showLabel.append(show, s.unchanged);
     const pair = result.comparisons[this.pair];
-    controls.append(pairLabel, levelLabel, showLabel, action(savedReportExportLabel(this.lang), () => this.openReview(), this.busy));
+    controls.append(pairLabel, levelLabel, showLabel);
+    if (this.versionOrderConfirmed && result.versions.every(version => version.source === "selected")) {
+      const orderLabel = el("label", undefined, "check");
+      const order = el("input");
+      order.type = "checkbox";
+      order.id = "lineage-use-confirmed-order";
+      order.checked = this.useConfirmedReviewOrder;
+      order.disabled = this.busy;
+      order.onchange = () => { this.useConfirmedReviewOrder = order.checked; };
+      orderLabel.append(order, s.useConfirmedOrder);
+      controls.append(orderLabel);
+    }
+    controls.append(action(savedReportExportLabel(this.lang), () => this.openReview(), this.busy));
     this.pane.append(controls);
     this.drawVersionComments(pair.before, pair.after);
     if (pair.unavailable) {
@@ -374,6 +384,7 @@ export class SavedVersionsPane {
       return;
     }
     if (pair.recordingGap) this.pane.append(el("p", s.gap, "hint"));
+    this.drawTableCells(pair);
     const changes = pair[this.level].filter((link) =>
       this.showUnchanged || link.kind !== "retained" || link.reordered || this.threadsFor(link).length > 0);
     if (!changes.length) {
@@ -402,6 +413,52 @@ export class SavedVersionsPane {
     }
     this.pane.append(heading, list, detail);
     this.drawDetail(detail, this.selected, result);
+  }
+
+  private drawTableCells(pair: VersionComparison): void {
+    const before = this.versions[pair.before];
+    const after = this.versions[pair.after];
+    if (before.unavailable || after.unavailable || (!before.tables?.length && !after.tables?.length)) return;
+
+    const s = this.labels;
+    const toggle = el("input");
+    toggle.type = "checkbox";
+    toggle.checked = this.showTableCells;
+    const control = el("label", undefined, "check");
+    control.append(toggle, s.tableCells);
+    const results = el("div", undefined, "lineage-table-results");
+    const update = () => {
+      this.showTableCells = toggle.checked;
+      results.replaceChildren();
+      if (!toggle.checked) return;
+      const { changes, matched, unmatched } = compareSavedTableCells(before.tables ?? [], after.tables ?? []);
+      if (unmatched) results.append(el("p", s.unmatchedTables(unmatched), "hint"));
+      if (!changes.length) {
+        results.append(el("p", matched ? s.noCellChanges : s.noSupportedTables, "hint"));
+        return;
+      }
+      const table = el("table");
+      table.setAttribute("aria-label", s.tableCells);
+      const columns = table.createTHead().insertRow();
+      for (const label of [s.tablePosition, s.before, s.after]) {
+        const heading = el("th", label);
+        heading.scope = "col";
+        columns.append(heading);
+      }
+      const body = table.createTBody();
+      for (const cell of changes) {
+        const row = body.insertRow();
+        const position = el("th", s.tableCell(cell.table, cell.row, cell.column));
+        position.scope = "row";
+        row.append(position,
+          el("td", cell.before || s.emptyCell, "lineage-passage"),
+          el("td", cell.after || s.emptyCell, "lineage-passage"));
+      }
+      results.append(table);
+    };
+    toggle.onchange = update;
+    this.pane.append(control, results);
+    update();
   }
 
   private drawDetail(detail: HTMLElement, change: LineageLink, result: SavedVersionLineage): void {

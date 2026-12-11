@@ -59,6 +59,8 @@ const en = {
   showInChart: "Chart",
   settingsLang: "Language",
   langSystem: "System",
+  settingsOpenFiles: "Opening files",
+  askFolderDropPurpose: "Ask how to handle a single dropped folder",
   settingsRules: "Highlight rules",
   rulesDefault: (n: number) => `Default (bulk insertion of ${n}+ chars at the same time)`,
   chooseRules: "Choose rules file…",
@@ -144,6 +146,10 @@ const en = {
     network: "Couldn't reach OneDrive / SharePoint.",
   } as Record<string, string>,
   batchDropHint: "Drop a folder to create SVGs for every .docx in it.",
+  folderPurposeDropHint: "Drop a folder to choose version comparison or batch analysis.",
+  folderPurposeTitle: "How do you want to use this folder?",
+  folderPurposeCompare: "Compare versions of one document",
+  folderPurposeBatch: "Analyze separate documents in batch",
   batchColumns: ["File", "Status", "Revisions", "Inserted chars", "Deleted chars", "Sessions", "Bulk-inserted chars", "Highlights", "Chart", "Flow", "Note"],
   batchChart: "Chart",
   batchFlow: "Flow",
@@ -239,8 +245,11 @@ const en = {
   savedDocChanged: "The document has changed since it was opened. Open it again to make its pages.",
   splitterTitle: "Drag to change the width",
   watchStart: "Watch for saves",
+  watchStartArchiveOnly: "Watch for saves (archive only)",
   watchStop: "Stop watching",
   watchOn: "Watching",
+  watchOnArchiveOnly: "Watching (archive only)",
+  watchArchiveOnly: "Archive local documents without writing replies (applies the next time watching starts)",
   watchTitle: (dir: string) => `Each save redraws the figures, is archived, and its comments are recorded in ${dir}`,
   watchUpdated: (time: string, version?: number) =>
     `Saved at ${time}: figures redrawn${version ? ` (version ${version} archived)` : ""}`,
@@ -257,6 +266,7 @@ const en = {
   commentsIntroCloud:
     "All comments in the document, including other people's, are recorded on this computer. OneDrive / SharePoint " +
     "is checked every minute or two for a new version. No replies are written to documents opened from a URL.",
+  commentsIntroArchiveOnly: "Saved versions and comments are archived on this computer. Archive-only monitoring leaves the original file as it is.",
   commentsNotWatching:
     "The comments in the document as it is now. Watch the document to keep a record of them, even after they are " +
     "resolved or deleted.",
@@ -282,7 +292,7 @@ const en = {
   commentHistoryReferences: "References",
   commentsSummary: (n: number, versions: number, pending: number) =>
     `${n} comment(s) recorded, ${versions} version(s) archived, ${pending} reply(ies) waiting for the document to be closed.`,
-  commentsSummaryCloud: (n: number, versions: number) => `${n} comment(s) recorded, ${versions} version(s) archived.`,
+  commentsSummaryArchiveOnly: (n: number, versions: number) => `${n} comment(s) recorded, ${versions} version(s) archived.`,
   colRecord: "#",
   colState: "State",
   colAuthor: "Author",
@@ -384,6 +394,8 @@ const ja: Strings = {
   showInChart: "チャート",
   settingsLang: "表示言語",
   langSystem: "システムに合わせる",
+  settingsOpenFiles: "ファイルを開く",
+  askFolderDropPurpose: "フォルダを1つドロップしたときに処理を選ぶ",
   settingsRules: "ハイライトの判定ルール",
   rulesDefault: (n) => `既定 (同じ時刻にまとめて ${n} 文字以上の挿入を一括挿入とする)`,
   chooseRules: "ルールファイルを選ぶ…",
@@ -468,6 +480,10 @@ const ja: Strings = {
     network: "OneDrive / SharePoint に接続できませんでした。",
   },
   batchDropHint: "フォルダをドロップすると、その中のすべての .docx の SVG を作成します。",
+  folderPurposeDropHint: "フォルダをドロップして、保存版の比較か一括解析を選べます。",
+  folderPurposeTitle: "フォルダの処理を選ぶ",
+  folderPurposeCompare: "同じ原稿の保存版を比較",
+  folderPurposeBatch: "別々の文書を一括解析",
   batchColumns: ["ファイル", "状態", "変更の数", "挿入した文字数", "削除した文字数", "区間の数", "一括挿入した文字数", "ハイライト", "チャート", "フロー", "備考"],
   batchChart: "チャート",
   batchFlow: "フロー",
@@ -557,8 +573,11 @@ const ja: Strings = {
   savedDocChanged: "文書は開いた後に変わっています。開き直してからページを作ってください。",
   splitterTitle: "ドラッグで幅を変更",
   watchStart: "保存を監視",
+  watchStartArchiveOnly: "保存を監視（保全のみ）",
   watchStop: "監視をやめる",
   watchOn: "監視中",
+  watchOnArchiveOnly: "監視中（保全のみ）",
+  watchArchiveOnly: "ローカル文書を保全のみで監視する（次回開始時）",
   watchTitle: (dir) => `保存のたびに図を描き直し、版を保管して、コメントを記録します (記録の保管先: ${dir})`,
   watchUpdated: (time, version) => `${time} の保存を検知して図を描き直しました${version ? ` (版 ${version} を保管)` : ""}`,
   watchStarted: (dir) => `この文書を監視しています。記録の保管先: ${dir}`,
@@ -573,6 +592,7 @@ const ja: Strings = {
   commentsIntroCloud:
     "文書のコメントは、他人のものも含めてすべてこのコンピュータの記録に残します。OneDrive / SharePoint には1〜2分ごとに" +
     "新しい版があるかを問い合わせます。URL から開いた文書には返信を書き込みません。",
+  commentsIntroArchiveOnly: "保存した版とコメントをこのコンピュータに保全しています。保全のみの監視では元の文書を変更しません。",
   commentsNotWatching: "いまの文書にあるコメントです。文書を監視すると、解決済みにしたり削除したりした後も記録に残せます。",
   commentsEmpty: "コメントはありません。",
   commentHistoryIntro: "この文書の保全記録に残っているコメントです。",
@@ -596,7 +616,7 @@ const ja: Strings = {
   commentHistoryReferences: "参照先",
   commentsSummary: (n, versions, pending) =>
     `記録したコメント ${n} 件、保管した版 ${versions} 個、文書が閉じられるのを待っている返信 ${pending} 件。`,
-  commentsSummaryCloud: (n, versions) => `記録したコメント ${n} 件、保管した版 ${versions} 個。`,
+  commentsSummaryArchiveOnly: (n, versions) => `記録したコメント ${n} 件、保管した版 ${versions} 個。`,
   colRecord: "#",
   colState: "状態",
   colAuthor: "作成者",

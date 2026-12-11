@@ -67,7 +67,7 @@ try {
     stdin: { resolveDir: here, contents: `
       export { SavedReportAnalysis, savedReportTitle } from "./src/savedReport";
       export { savedReportHtml } from "./src/renderer/savedReportHtml";
-      export { compareSavedVersionPath, inferSavedVersionTimeline } from "./src/versionReviewPath";
+      export { compareSavedVersionPath, inferSavedVersionTimeline, orderSavedVersionsForReview } from "./src/versionReviewPath";
       export { addSavedVersionComment, readSelectedSavedVersions, readSavedVersionArchive, savedVersionFile } from "./src/savedLineage";
       export { compareSavedVersions } from "../src/lib/lineage";
       export { extractComments, diffComments } from "../src/lib/docxComments";
@@ -76,7 +76,7 @@ try {
     ` },
     bundle: true, platform: "node", format: "cjs", outfile: bundle,
   });
-  const { SavedReportAnalysis, savedReportTitle, savedReportHtml, compareSavedVersionPath, inferSavedVersionTimeline,
+  const { SavedReportAnalysis, savedReportTitle, savedReportHtml, compareSavedVersionPath, inferSavedVersionTimeline, orderSavedVersionsForReview,
     readSelectedSavedVersions, readSavedVersionArchive, savedVersionFile,
     addSavedVersionComment, compareSavedVersions, extractComments, diffComments, WatchArchive, replaceWithBackup } = createRequire(import.meta.url)(bundle);
   const meeting = "説明会は五号館で開催します。担当部署は回答の根拠を当日までにそろえます。";
@@ -120,6 +120,22 @@ try {
     includeLinks: true, includeUnlocated: false, includeRelatedSources: true, ...extra,
   }, "ja", labels);
   const labels = branchVersions.map(version => version.label);
+  const manualReviewInput = [branchVersions[3], branchVersions[0]];
+  assert.deepEqual(orderSavedVersionsForReview(manualReviewInput, false).map(({ index }) => index), [1, 0]);
+  const confirmedReview = orderSavedVersionsForReview(manualReviewInput, true);
+  assert.deepEqual(confirmedReview.map(({ index }) => index), [0, 1]);
+  assert.deepEqual(manualReviewInput, [branchVersions[3], branchVersions[0]]);
+  const orderedReviewVersions = confirmedReview.map(({ version }) => version);
+  const orderedReviewLabels = orderedReviewVersions.map(v => v.label);
+  const orderedReview = new SavedReportAnalysis(orderedReviewVersions, compareSavedVersions(orderedReviewVersions), "paragraph");
+  const correctedOrder = exportBranch(orderedReview, [0, 1], orderedReviewLabels, { confirmedDraftOrder: true });
+  assert.equal(correctedOrder.confirmedDraftOrder, true);
+  assert(savedReportHtml(correctedOrder).includes('"confirmedDraftOrder":true'));
+  assert.deepEqual(correctedOrder.drafts.map(({ filename }) => filename), ["A2.docx", "root.docx"]);
+  const orderedChange = orderedReview.changes(0, 1).find(({ kind }) => kind === "rewritten");
+  assert(orderedChange);
+  assert.equal(orderedReview.commentTarget(0, 1, orderedChange.id)?.range.paragraphText, meeting);
+
   for (const level of ["paragraph", "sentence"]) {
     const chronological = new SavedReportAnalysis(branchVersions, compareSavedVersions(branchVersions), level);
     const unscoped = exportBranch(chronological, [1, 3], labels);
@@ -264,16 +280,32 @@ try {
 
     const withoutLinks = analysis.project({ ...scope, includeLinks: false, range: 0 }, "ja", labels);
     assert(withoutLinks.threads.some((item) => item.messages[1].author === "Reviewer"));
-    assert(!JSON.stringify(withoutLinks).includes(direct));
-    assert(!JSON.stringify(withoutLinks).includes(target));
+    const withoutLinksHtml = savedReportHtml(withoutLinks);
+    for (const value of ["report-direct", "report-labelled"]) assert(!withoutLinksHtml.includes(value), value);
     assert(withoutLinks.clips.every((item) => item.text.length <= 20));
     assert.deepEqual(rewritten(withoutLinks)?.characterChanges, rewritten(report)?.characterChanges);
     assert(!JSON.stringify(withoutLinks).includes("第一ページの周辺情報。"));
-    assert.equal(analysis.project({ ...scope, includeDeleted: false }, "ja", labels).threads.length, 0);
-    assert.equal(analysis.project({ ...scope, includeComments: false }, "ja", labels).threads.length, 0);
+    for (const restrictions of [{ includeDeleted: false }, { includeComments: false }]) {
+      const restricted = analysis.project({ ...scope, ...restrictions }, "ja", labels);
+      const restrictedHtml = savedReportHtml(restricted);
+      assert.equal(restricted.threads.length, 0);
+      assert(!restricted.pairs.some((pair) => pair.changes.some((change) => change.kind === "comment")));
+      assert(rewritten(restricted));
+      for (const value of ["検証結果", "Reviewer", "report-direct", "report-labelled", "出典確認"]) {
+        assert(!restrictedHtml.includes(value), value);
+      }
+    }
     const withoutText = analysis.project({ ...scope, includeText: false }, "ja", labels);
     assert.equal(withoutText.clips.length, 0);
     assert(rewritten(withoutText) && !("characterChanges" in rewritten(withoutText)));
+    assert(withoutText.threads.length && withoutText.threads.every((item) => item.original === undefined));
+    assert(withoutText.pairs.every((pair) => pair.changes.every((change) =>
+      !("searchText" in change) && [...change.before, ...change.after].every((passage) =>
+        !("heading" in passage) && !("excerpt" in passage)))));
+    const withoutTextHtml = savedReportHtml(withoutText);
+    assert(!withoutTextHtml.includes(quote));
+    assert(!withoutTextHtml.includes("第一ページの周辺情報。"));
+    assert(withoutTextHtml.includes("検証結果"));
     assert(!JSON.stringify(report).includes("位置未確定の注記"));
     const includeUnlocated = analysis.project({ ...scope, includeUnlocated: true }, "ja", labels);
     const [unlocated] = includeUnlocated.drafts[1].unlocated;

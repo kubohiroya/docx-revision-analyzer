@@ -27,6 +27,8 @@ export type AppLang = "en" | "ja";
 export interface AppSettings {
   /** 表示言語。undefined なら OS の言語 */
   lang?: AppLang;
+  /** Ask how to handle a single folder dropped into the app. */
+  askFolderDropPurpose?: boolean;
   /** 判定ルールのファイル。undefined なら --bulk-chars 相当の既定ルール */
   rulesPath?: string;
   /**
@@ -51,6 +53,8 @@ export interface AppSettings {
   recentUrls?: RecentUrl[];
   /** 監視している文書 (アプリを起動したら監視を再開する) */
   watchTarget?: WatchTarget;
+  /** Start the next local watch without writing receipt replies. */
+  watchArchiveOnly?: boolean;
   /** 監視の記録の保管先。undefined ならアプリのデータフォルダの watch/ */
   watchRecordsDir?: string;
   /** 保存時のページ (PDF) の設定 */
@@ -129,6 +133,7 @@ export interface AnalysisSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   extensions: {},
   analysis: { gapThresholdHours: 1, bulkChars: 150, bucket: "auto", chartSplit: true },
+  askFolderDropPurpose: true,
   lineagePreview: true,
   revisionHistoryIndexPreview: true,
   historicalSearchPreview: true,
@@ -138,6 +143,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reviewCommentWrite: true,
   openSvgInBrowser: true,
   checkForUpdates: true,
+  watchArchiveOnly: true,
 };
 
 export interface OpenedFile {
@@ -284,7 +290,7 @@ export interface PagesApi {
 
 /** 監視する文書: ローカルのファイル、または OneDrive / SharePoint の文書 (Graph に一定間隔で問い合わせる) */
 export type WatchTarget =
-  | { kind: "local"; path: string }
+  | { kind: "local"; path: string; archiveOnly?: boolean }
   | { kind: "cloud"; url: string; driveId: string; itemId: string; name: string; webUrl?: string };
 
 /** 文書の監視の状態 */
@@ -335,6 +341,7 @@ export type CommentHistoryTarget = Pick<OpenedFile, "path" | "name">;
 export interface CommentHistoryRow extends CommentState {
   members: string[];
   tags: string[];
+  receiptPending: boolean;
 }
 
 export interface CommentObservation {

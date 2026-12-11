@@ -148,7 +148,7 @@ check("close: tool write is not a new version", w.archive.versions().length === 
 check("close: receipt events recorded", w.archive.readEvents().filter((e) => e.type === "receipt").length === 2);
 check("close: replies not recorded as comments", w.comments().length === 2 && w.comments().every((c) => c.receiptAt));
 check("close: no leftover temp file", !fs.readdirSync(docDir).some((f) => f.includes(".~dra-")));
-w.stop();
+await w.stop();
 check("stop: period closed", !!w.archive.info.periods[0].end);
 check("no watcher errors", errors.length === 0, errors.map(String).join("; "));
 
@@ -160,7 +160,7 @@ check("resume: same records folder", w2.archive.dir === dir);
 check("resume: catch-up version and gap", caught.kind === "catchUp" && caught.gap && caught.version?.n === 3 && w2.archive.info.gaps.length === 1);
 check("resume: removed comment recorded", caught.events.some((e) => e.type === "removed"));
 check("resume: removed comment kept in the record", w2.comments().find((c) => !c.present)?.comment.text === "Shorten this.");
-w2.stop();
+await w2.stop();
 
 // 移動・改名した文書: 識別子と内容が同じなら同じ記録につなぐ
 const moved = path.join(docDir, "renamed.docx");
@@ -168,7 +168,82 @@ fs.renameSync(doc, moved);
 const w3 = new DocWatcher({ ...options, path: moved, isOpen: async () => true });
 const m = await w3.start();
 check("move: same records folder", w3.archive.dir === dir && w3.archive.info.paths.length === 2 && !m.gap);
-w3.stop();
+await w3.stop();
+
+// Archive-only monitoring must not write pending or new receipts, even across starts.
+{
+  const source = path.join(docDir, "records-only.docx");
+  const docId = "{88888888-0000-0000-0000-000000000000}";
+  const originalComment = { id: 0, text: "Queued before switching modes." };
+  const archiveComment = { id: 1, text: "Recorded while archiving only." };
+  const resumeComment = { id: 2, text: "Recorded after resuming archive-only monitoring." };
+  const firstBytes = await docx("before archiving only", [originalComment], docId);
+  fs.writeFileSync(source, firstBytes);
+  const archiveUpdates = [];
+  const archiveOptions = {
+    ...options,
+    path: source,
+    onUpdate: (u) => archiveUpdates.push(u),
+  };
+
+  let closeChecks = 0;
+  let preparingWrite = false;
+  let resumeCloseCheck;
+  const duringWrite = new Promise((resolve) => { resumeCloseCheck = resolve; });
+  const writable = new DocWatcher({
+    ...archiveOptions,
+    closePollMs: 60_000,
+    isOpen: async () => {
+      if (++closeChecks === 2) {
+        preparingWrite = true;
+        await duringWrite;
+      }
+      return false;
+    },
+  });
+  await writable.start();
+  check("archive-only: prior reply is ready for the final write check", await until(() => preparingWrite));
+  const retiring = writable.stop();
+  resumeCloseCheck();
+  await retiring;
+  check("archive-only: switching cancels a reply before the write", fs.readFileSync(source).equals(firstBytes));
+
+  let archiveCloseChecks = 0;
+  const readOnly = {
+    ...archiveOptions,
+    archiveOnly: true,
+    isOpen: async () => { archiveCloseChecks++; return false; },
+  };
+  const archiveOnly = new DocWatcher(readOnly);
+  await archiveOnly.start();
+  const secondBytes = await docx("archiving only", [originalComment, archiveComment], docId);
+  fs.writeFileSync(source, secondBytes);
+  check("archive-only: save and new comment are archived", await until(() => archiveUpdates.length === 1)
+    && archiveUpdates[0].version?.n === 2 && archiveUpdates[0].events.some((event) => event.type === "seen"));
+  await archiveOnly.checkClosed();
+  check("archive-only: source remains untouched and legacy queue is suspended",
+    !archiveOnly.source.canWrite && !archiveOnly.source.write && archiveCloseChecks === 0
+      && fs.readFileSync(source).equals(secondBytes) && archiveOnly.archive.receipts().pending.length === 1);
+  await archiveOnly.stop();
+
+  const thirdBytes = await docx("while the app was closed", [originalComment, archiveComment, resumeComment], docId);
+  fs.writeFileSync(source, thirdBytes);
+  const resumed = new DocWatcher(readOnly);
+  const catchup = await resumed.start();
+  check("archive-only: resuming preserves the existing archive and records the missed save",
+    resumed.archive.dir === archiveOnly.archive.dir && catchup.version?.n === 3 && catchup.comments.length === 3);
+  await resumed.checkClosed();
+  check("archive-only: resumed source remains untouched", fs.readFileSync(source).equals(thirdBytes));
+  await resumed.stop();
+
+  const backToWritable = new DocWatcher({ ...archiveOptions, isOpen: async () => false });
+  await backToWritable.start();
+  await backToWritable.checkClosed();
+  check("archive-only: only pre-existing queued replies are delivered after switching back",
+    backToWritable.archive.receipts().pending.length === 0 && backToWritable.archive.receipts().written.length === 1
+      && backToWritable.comments().filter((state) => state.receiptAt).map((state) => state.comment.text).join() === originalComment.text);
+  await backToWritable.stop();
+}
 
 // 書き込めない読み取り元 (OneDrive の文書の問い合わせの代わり): 版とコメントは記録し、返信は待ち行列に入れない
 {
@@ -196,7 +271,7 @@ w3.stop();
   bytes = await docx("cloud draft 2", [{ id: 0, text: "Cloud comment.", done: true }], "{99999999-0000-0000-0000-000000000000}");
   notify();
   check("cloud: change picked up", await until(() => cloudUpdates.length === 1) && cloudUpdates[0].version?.n === 2 && cloudUpdates[0].events[0]?.type === "resolved");
-  cw.stop();
+  await cw.stop();
 }
 
 if (failed) {

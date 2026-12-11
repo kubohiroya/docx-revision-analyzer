@@ -1,6 +1,7 @@
 import { parseDocxLayout, type LayoutCommentMark, type Para, type Seg } from "./docxLayout";
 import type { DocxInput } from "./input";
 import { compareUnits, prepareUnits, type Unit } from "./lineageMatching";
+import { readSavedTableCells, type SavedTables } from "./savedTableCells";
 
 export type LineageLevel = "paragraph" | "sentence";
 export type LineageKind = "retained" | "rewritten" | "split" | "merged" | "copied" | "reappeared" | "added" | "removed" | "ambiguous";
@@ -31,7 +32,7 @@ export interface SavedPageMap {
 }
 
 export type SavedTextVersion = VersionIdentity & (
-  | { paragraphs: VersionParagraph[]; trackedChanges: boolean; pageMap?: SavedPageMap; unavailable?: false }
+  | { paragraphs: VersionParagraph[]; trackedChanges: boolean; pageMap?: SavedPageMap; tables?: SavedTables; unavailable?: false }
   | { unavailable: true }
 );
 
@@ -79,6 +80,7 @@ export interface LineageOptions {
 export async function readSavedTextVersion(
   input: DocxInput, identity: VersionIdentity, commentRanges?: Map<string, SavedParagraphRange[]>,
   transformDocumentXml?: (xml: string) => string,
+  options: { tableCells?: boolean } = {},
 ): Promise<SavedTextVersion> {
   const rawMarks = commentRanges && new Map<number, LayoutCommentMark[]>();
   const model = await parseDocxLayout(input, rawMarks, transformDocumentXml);
@@ -146,7 +148,9 @@ export async function readSavedTextVersion(
   const pageMap = oneColumn && !tableBreaks && (matchesCount || (count === undefined && pageBreaks.length > 0))
     ? { breaks: pageBreaks, estimated: !matchesCount || (pageBreaks.length > 0 && !renderedBreaks) }
     : undefined;
-  return { ...identity, paragraphs, trackedChanges, pageMap };
+  const version: SavedTextVersion = { ...identity, paragraphs, trackedChanges, pageMap };
+  if (options.tableCells) version.tables = readSavedTableCells(model, (paragraph) => visibleText(paragraph).text);
+  return version;
 }
 
 /** Use the same visible text and offsets for comparison ranges and Word comment marks. */

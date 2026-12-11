@@ -210,10 +210,11 @@ function applyLang(): void {
   setText("drop-here", S.dropHere);
   setText("open2", S.open);
   setText("drop-hint", S.dropHint);
-  setText("batch-hint", S.batchDropHint);
   setText("purpose", S.purpose);
   setText("s-lang", S.settingsLang);
   setText("o-lang-system", S.langSystem);
+  setText("s-open-files", S.settingsOpenFiles);
+  setText("l-ask-folder-drop-purpose", S.askFolderDropPurpose);
   setText("s-rules", S.settingsRules);
   setText("rules-choose", S.chooseRules);
   setText("rules-clear", S.clearRules);
@@ -224,6 +225,7 @@ function applyLang(): void {
   setText("watch-records-default", S.watchRecordsDefault);
   setText("watch-records-open", S.openRecords);
   setText("watch-records-note", S.watchRecordsNote);
+  setText("l-watch-archive-only", S.watchArchiveOnly);
   setText("s-pages", S.settingsPages);
   setText("l-pages-enabled", S.pagesEnable);
   setText("pages-lo-label", S.pagesLibreOfficeLabel);
@@ -696,6 +698,7 @@ function renderComments(): void {
     return;
   }
   const watching = isWatchingCurrent();
+  const canWriteReceipts = watching && watchStatus!.canWrite;
   const records = commentHistory?.path === file?.path ? commentHistory?.rows ?? [] : [];
   const recordedKeys = new Set(records.flatMap((row) => row.members));
   const currentComments = new Map(a.comments.map((c) => [c.key, c]));
@@ -705,7 +708,7 @@ function renderComments(): void {
     seq: String(r.seq),
     c: currentComments.get(r.key) ?? r.comment,
     present: watching ? r.present : currentComments.has(r.key),
-    receipt: r.receiptAt ? S.receiptWritten : r.present && watching && watchStatus!.canWrite ? S.receiptPending : "",
+    receipt: r.receiptAt ? S.receiptWritten : r.present && canWriteReceipts && r.receiptPending ? S.receiptPending : "",
   }));
   if (!commentTag) {
     for (const c of a.comments) {
@@ -713,11 +716,12 @@ function renderComments(): void {
     }
   }
   const count = watching ? watchStatus!.comments.length : 0;
+  const watchIntro = canWriteReceipts ? S.commentsIntro : file?.source ? S.commentsIntroCloud : S.commentsIntroArchiveOnly;
   const intro = watching
-    ? `<p class="hint">${escapeHtml(watchStatus!.canWrite ? S.commentsIntro : S.commentsIntroCloud)}</p><p class="hint">${escapeHtml(
-        watchStatus!.canWrite
+    ? `<p class="hint">${escapeHtml(watchIntro)}</p><p class="hint">${escapeHtml(
+        canWriteReceipts
           ? S.commentsSummary(count, watchStatus!.versions, watchStatus!.pendingReceipts)
-          : S.commentsSummaryCloud(count, watchStatus!.versions)
+          : S.commentsSummaryArchiveOnly(count, watchStatus!.versions)
       )} <button id="comments-open-records" class="link">${escapeHtml(S.openRecords)}</button></p>`
     : `<p class="hint">${escapeHtml(records.length ? S.commentHistoryIntro : S.commentsNotWatching)}</p>`;
   if (rows.length === 0) {
@@ -797,7 +801,7 @@ function fmtClock(d: Date): string {
 /** 監視する文書 (URL から開いた文書は、Graph に問い合わせるための driveId / itemId があるときだけ) */
 function watchTargetOf(f: OpenedFile | undefined): WatchTarget | undefined {
   if (!f) return undefined;
-  if (!f.source) return { kind: "local", path: f.path };
+  if (!f.source) return { kind: "local", path: f.path, archiveOnly: settings?.watchArchiveOnly === true };
   const { driveId, itemId } = f.source;
   return driveId && itemId ? { kind: "cloud", url: f.source.url, driveId, itemId, name: f.name, webUrl: f.source.webUrl } : undefined;
 }
@@ -805,13 +809,15 @@ function watchTargetOf(f: OpenedFile | undefined): WatchTarget | undefined {
 /** 監視のボタンと状態の表示、設定の記録の保管先 */
 function renderWatch(): void {
   const btn = $<HTMLButtonElement>("watch");
-  btn.hidden = !watchTargetOf(file);
+  const target = watchTargetOf(file);
+  btn.hidden = !target;
   const on = isWatchingCurrent();
-  btn.textContent = on ? S.watchStop : S.watchStart;
+  const archiveOnly = target?.kind === "local" && (on ? !watchStatus!.canWrite : target.archiveOnly);
+  btn.textContent = on ? S.watchStop : archiveOnly ? S.watchStartArchiveOnly : S.watchStart;
   btn.title = S.watchTitle(watchStatus?.dir ?? watchStatus?.recordsRoot ?? "");
   const state = $("watch-state");
   state.hidden = !on;
-  state.textContent = S.watchOn;
+  state.textContent = archiveOnly ? S.watchOnArchiveOnly : S.watchOn;
   state.title = watchStatus?.dir ?? "";
   setText("watch-records", watchStatus?.recordsRoot ?? "");
   $<HTMLButtonElement>("watch-records-default").disabled = !settings?.watchRecordsDir;
@@ -992,6 +998,12 @@ function initWatch(): void {
       refreshComments();
     });
   $("watch-records-open").onclick = () => void window.app.watch.openRecordsDir();
+  const archiveOnly = $<HTMLInputElement>("watch-archive-only");
+  archiveOnly.onchange = () => void runSafely(async () => {
+    settings.watchArchiveOnly = archiveOnly.checked;
+    await persist();
+    renderWatch();
+  });
 }
 
 /** 前回監視していた文書があれば、開いて監視を再開する */
@@ -1119,9 +1131,27 @@ async function runSafely(fn: () => Promise<void>): Promise<void> {
 }
 
 /** ファイルなら開き、フォルダならその下の .docx の SVG を一括で作る */
-async function openPath(p: string): Promise<void> {
-  if ((await window.app.inspectPath(p)) === "directory") await batchLocalFolder(p, batchCtx);
+async function openPath(p: string, isDirectory?: boolean): Promise<void> {
+  if (isDirectory ?? ((await window.app.inspectPath(p)) === "directory")) await batchLocalFolder(p, batchCtx);
   else await openFile(await window.app.readDocx(p));
+}
+
+async function openDroppedFolder(path: string): Promise<void> {
+  const purpose = await modal<"compare" | "batch" | undefined>((root, close) => {
+    header(root, S.folderPurposeTitle, path);
+    const buttons = el("div", undefined, "buttons");
+    const cancel = el("button", S.cancel);
+    cancel.autofocus = true;
+    cancel.onclick = () => close(undefined);
+    const compare = el("button", S.folderPurposeCompare);
+    compare.onclick = () => close("compare");
+    const batch = el("button", S.folderPurposeBatch);
+    batch.onclick = () => close("batch");
+    buttons.append(cancel, compare, batch);
+    root.append(buttons);
+  }, undefined);
+  if (purpose === "compare") await openVersionPaths([path]);
+  else if (purpose === "batch") await batchLocalFolder(path, batchCtx);
 }
 
 async function openVersionPaths(paths: string[]): Promise<void> {
@@ -1377,11 +1407,14 @@ async function loadRules(): Promise<void> {
 function renderSettings(): void {
   if (!settings) return;
   $<HTMLSelectElement>("lang").value = settings.lang ?? "";
+  $<HTMLInputElement>("ask-folder-drop-purpose").checked = settings.askFolderDropPurpose === true;
+  setText("batch-hint", settings.askFolderDropPurpose === true ? S.folderPurposeDropHint : S.batchDropHint);
   setText("rules-current", settings.rulesPath ?? S.rulesDefault(settings.analysis.bulkChars));
   $("rules-error").hidden = !rulesError;
   setText("rules-error", rulesError ? S.rulesError(rulesError) : "");
   $<HTMLButtonElement>("rules-clear").disabled = !settings.rulesPath;
   $<HTMLInputElement>("updates").checked = !!settings.checkForUpdates;
+  $<HTMLInputElement>("watch-archive-only").checked = settings.watchArchiveOnly === true;
   $("tab-lineage").hidden = !versionReviewAvailable();
   for (const [id, key] of historySettings) {
     const control = $<HTMLInputElement>(id);
@@ -1589,6 +1622,13 @@ async function main(): Promise<void> {
     setText("about-version", S.version(await window.app.version()));
     if (file) await runSafely(analyze);
   });
+  $("ask-folder-drop-purpose").addEventListener("change", () => {
+    void runSafely(async () => {
+      settings.askFolderDropPurpose = $<HTMLInputElement>("ask-folder-drop-purpose").checked;
+      renderSettings();
+      await persist();
+    });
+  });
   $("updates").addEventListener("change", () => {
     settings.checkForUpdates = $<HTMLInputElement>("updates").checked;
     void persist();
@@ -1648,9 +1688,14 @@ async function main(): Promise<void> {
     document.body.classList.remove("dragover");
     const paths = Array.from(e.dataTransfer?.files ?? [], file => window.app.pathForFile(file)).filter(Boolean);
     if (!paths.length) return;
+    const compareVersions = paths.length > 1 || tab === "lineage";
     void runSafely(async () => {
-      if (paths.length > 1 || tab === "lineage") await openVersionPaths(paths);
-      else await openPath(paths[0]);
+      const isDirectory = paths.length === 1 && settings.askFolderDropPurpose === true
+        ? (await window.app.inspectPath(paths[0])) === "directory"
+        : undefined;
+      if (isDirectory) await openDroppedFolder(paths[0]);
+      else if (compareVersions) await openVersionPaths(paths);
+      else await openPath(paths[0], isDirectory);
     });
   });
   window.app.onOpenPath((p) => void runSafely(async () => openPath(p)));
