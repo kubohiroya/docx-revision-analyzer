@@ -83,6 +83,7 @@ export interface SavedVersionReport {
   level: LineageLevel;
   initial: number[];
   observationTimeline?: boolean;
+  confirmedDraftOrder?: boolean;
   range: number;
   includeText: boolean;
   drafts: ReportDraft[];

@@ -17,6 +17,7 @@ const LABELS = {
     previewHint: "This is what will be saved. Open Text range to inspect the full exported excerpt.",
     commentSaved: (backup: string) => `Word comment saved. Copy from before writing: ${backup}`,
     path: "Path to compare", allPaths: "All versions in scope (by date)",
+    confirmedOrder: "Using the confirmed draft order. To use inferred branches, reopen the review with date order.",
     interval: "Interval", allIntervals: "Entire path",
     noPaths: "No branch paths could be inferred from the selected versions.",
     pathUnavailable: "The selected path is unavailable. Choose another path to compare.",
@@ -28,6 +29,7 @@ const LABELS = {
     previewHint: "保存する内容のプレビューです。「表示範囲」を開くと、収録する原文の全範囲を確認できます。",
     commentSaved: (backup: string) => `Wordコメントを追記しました。追記前のバックアップ: ${backup}`,
     path: "比較する経路", allPaths: "対象とする版すべて（時刻順）",
+    confirmedOrder: "確定した稿順で比較しています。推定した分岐を使うには、時刻順で確認画面を開き直してください。",
     interval: "比較する区間", allIntervals: "経路全体",
     noPaths: "対象とする版から経路を推定できませんでした。",
     pathUnavailable: "選択した経路を利用できません。比較する経路を選び直してください。",
@@ -40,8 +42,10 @@ export async function showSavedReportExport(
   analysis: SavedReportAnalysis, versions: readonly SavedLineageVersion[], labels: string[],
   lang: AppLang, figureSettings: FigureSettings, branchTimelineEnabled: boolean,
   onVersionUpdated?: (index: number, version: SavedLineageVersion) => void,
+  useConfirmedOrder = false,
 ): Promise<void> {
   const s = LABELS[lang];
+  const showBranchTimeline = branchTimelineEnabled && !useConfirmedOrder;
   const canWrite = await window.app.reviewCommentWriteEnabled?.().catch(() => false) === true;
   const features = await window.app.historyFeatures?.().catch(() => undefined);
   const currentVersions = [...versions];
@@ -165,7 +169,7 @@ export async function showSavedReportExport(
         const skipped = position > 0 && index !== prior + 1 && version.source !== "selected";
         return skipped ? { ...version, gapBefore: true } : version;
       });
-      const ordered = Boolean(pathIndices) || (scoped.length > 0 && scoped.every(v => v.source === scoped[0].source &&
+      const ordered = useConfirmedOrder || Boolean(pathIndices) || (scoped.length > 0 && scoped.every(v => v.source === scoped[0].source &&
         (v.source === "archive" || v.source === "cloud")));
       const historyView = new AbortController();
       const scroll = dialog.scrollTop;
@@ -202,7 +206,9 @@ export async function showSavedReportExport(
     };
     actions.append(el("h2", s.review), reviewButton, previewButton, save, closeButton(() => close()));
     if (features?.search || features?.anchors) actions.insertBefore(history, previewButton);
-    wrapper.append(actions, count, pathBox, hint, status, content);
+    wrapper.append(actions, count);
+    if (useConfirmedOrder) wrapper.append(el("p", s.confirmedOrder, "hint"));
+    wrapper.append(pathBox, hint, status, content);
     dialog.append(wrapper);
 
     function showFigures(trigger: HTMLButtonElement, index: number, kind: FigureKind): void {
@@ -253,7 +259,7 @@ export async function showSavedReportExport(
     }
 
     function refreshPaths(): void {
-      if (!branchTimelineEnabled) return;
+      if (!showBranchTimeline) return;
       const graph = inferSavedVersionTimeline(currentVersions, targets);
       paths = graph.paths;
       applyPath(requestedPath);
@@ -310,7 +316,7 @@ export async function showSavedReportExport(
       return { versions, initial: [versions[0], versions[versions.length - 1]], onlyPairs, excluded, includeText: true,
         range: review ? REPORT_LIMITS.length - 1 : outputRange, includeComments: true,
         includeDeleted: true, includeLinks: true, includeUnlocated: review, includeRelatedSources: true, review,
-        observationTimeline: onlyPairs.length > 1 };
+        observationTimeline: onlyPairs.length > 1, confirmedDraftOrder: useConfirmedOrder };
     }
 
     function updateMode(): void {
@@ -320,12 +326,12 @@ export async function showSavedReportExport(
       previewButton.setAttribute("aria-pressed", String(Boolean(preview)));
       const indices = activeTargets();
       previewButton.disabled = indices.length < 2 || saving || writing;
-      pathBox.hidden = !branchTimelineEnabled || Boolean(preview);
+      pathBox.hidden = !showBranchTimeline || Boolean(preview);
       pathSelect.value = requestedPath;
       pathSelect.disabled = saving || writing || (!paths.size && !requestedPath);
       intervalLabel.hidden = !pathIndices?.length;
       intervalSelect.disabled = saving || writing;
-      if (branchTimelineEnabled) timeline.setDisabled(saving || writing);
+      if (showBranchTimeline) timeline.setDisabled(saving || writing);
       reviewButton.disabled = saving;
       save.hidden = hint.hidden = !preview;
       save.disabled = saving;
@@ -351,7 +357,7 @@ export async function showSavedReportExport(
       }
       const sourceIndices = configuration.versions.map(originalIndex);
       updatePathDescription();
-      if (branchTimelineEnabled) {
+      if (showBranchTimeline) {
         const interval = activeInterval();
         timeline.select(pathIndices, interval && [originalIndex(interval[0]), originalIndex(interval[1])]);
       }

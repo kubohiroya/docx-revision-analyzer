@@ -9,6 +9,7 @@ import { commentReferences } from "../../../src/lib/commentReferences";
 import { LineageComments, type VersionThreadOccurrence } from "../lineageComments";
 import { SavedReportAnalysis } from "../savedReport";
 import type { AppLang, CommentHistoryTarget, SavedLineageVersion } from "../shared";
+import { orderSavedVersionsForReview } from "../versionReviewPath";
 import { el, modal } from "./extensions";
 import { showCommentHistory } from "./commentHistory";
 import { savedReportExportLabel, showSavedReportExport } from "./savedReportExport";
@@ -21,6 +22,7 @@ const EN = {
   order: "Order the files from earliest to latest, then compare.", compare: "Compare", minimum: "Choose at least two saved versions.",
   working: "Reading saved versions…", missing: "This version could not be read.", noArchive: "There are no archived versions for this document.",
   earlier: "Move earlier", later: "Move later", pair: "Compare versions", unit: "Track by", paragraph: "Paragraph", sentence: "Sentence",
+  useConfirmedOrder: "Use the confirmed draft order in review and export",
   unchanged: "Show unchanged text", before: "Before", after: "After", relation: "Relationship", reordered: "Order changed",
   interval: "Changes were observed between these versions. The exact edit time and changes made and undone between saves are unknown.",
   gap: "The saved record has a gap here. Only the two available versions can be compared.",
@@ -50,6 +52,7 @@ const LABELS: Record<AppLang, typeof EN> = { en: EN, ja: {
   order: "ファイルを古い順に並べてから比較します。", compare: "比較する", minimum: "保存版を2つ以上選んでください。",
   working: "保存版を読み込んでいます…", missing: "この保存版を読み込めませんでした。", noArchive: "この文書の保全済み保存版はありません。",
   earlier: "前へ移す", later: "後ろへ移す", pair: "比較する版", unit: "追跡単位", paragraph: "段落", sentence: "文",
+  useConfirmedOrder: "確認と書き出しに確定した稿順を使う",
   unchanged: "変更のない箇所も表示", before: "前の版", after: "次の版", relation: "対応", reordered: "並び順が変化",
   interval: "この二つの版の間で確認できた変化を示します。正確な編集時刻や、保存の間に書いて消した内容は分かりません。",
   gap: "この区間には保全記録の空白があります。確認できた両端の版を比較しています。",
@@ -91,24 +94,6 @@ function option(label: string, value: string): HTMLOptionElement {
   return item;
 }
 
-function timestamp(...values: (string | undefined)[]): number {
-  for (const value of values) {
-    const parsed = value ? Date.parse(value) : NaN;
-    if (Number.isFinite(parsed)) return parsed;
-  }
-  return Number.MAX_SAFE_INTEGER;
-}
-
-function compareVersionTime(left: SavedLineageVersion, right: SavedLineageVersion): number {
-  return timestamp(left.archivedAt, left.sourceModified, left.fileCreatedAt) -
-    timestamp(right.archivedAt, right.sourceModified, right.fileCreatedAt) ||
-    (left.number ?? 0) - (right.number ?? 0) ||
-    timestamp(left.fileCreatedAt) - timestamp(right.fileCreatedAt) ||
-    left.label.localeCompare(right.label, "en", { numeric: true }) ||
-    (left.sha256 ?? "").localeCompare(right.sha256 ?? "") ||
-    (left.sourcePathHash ?? "").localeCompare(right.sourcePathHash ?? "");
-}
-
 export class SavedVersionsPane {
   private versions: SavedLineageVersion[] = [];
   private result?: SavedVersionLineage;
@@ -127,6 +112,7 @@ export class SavedVersionsPane {
   private current?: CommentHistoryTarget & { cloud?: boolean };
   private features?: Awaited<ReturnType<typeof window.app.historyFeatures>>;
   private versionOrderConfirmed = false;
+  private useConfirmedReviewOrder = false;
   private historySearchState: HistorySearchState = {};
 
   constructor(
@@ -173,6 +159,7 @@ export class SavedVersionsPane {
       this.versions = items;
       this.historySearchState = {};
       this.versionOrderConfirmed = false;
+      this.useConfirmedReviewOrder = false;
       this.result = undefined;
       this.comments = undefined;
       this.commentVersion = undefined;
@@ -192,10 +179,8 @@ export class SavedVersionsPane {
   }
 
   private openReview(): void {
-    const ordered = this.versions.map((version, index) => ({ version, index }));
-    if (this.versions.some(version => version.source === "selected")) {
-      ordered.sort((a, b) => compareVersionTime(a.version, b.version));
-    }
+    const useConfirmedOrder = this.versionOrderConfirmed && this.useConfirmedReviewOrder;
+    const ordered = orderSavedVersionsForReview(this.versions, useConfirmedOrder);
     const versions = ordered.map(({ version }) => version);
     const lineage = compareSavedVersions(versions, { japaneseWordHints: true });
     void showSavedReportExport(
@@ -210,6 +195,7 @@ export class SavedVersionsPane {
         }
         this.draw();
       },
+      useConfirmedOrder,
     );
   }
 
@@ -219,6 +205,7 @@ export class SavedVersionsPane {
     this.historySearchState = {};
     this.result = undefined;
     this.versionOrderConfirmed = false;
+    this.useConfirmedReviewOrder = false;
     this.comments = undefined;
     this.commentVersion = undefined;
     this.original = undefined;
@@ -232,8 +219,8 @@ export class SavedVersionsPane {
   private compare(): void {
     try {
       this.error = "";
-      this.versionOrderConfirmed = true;
       this.result = compareSavedVersions([...this.versions], { japaneseWordHints: true });
+      this.versionOrderConfirmed = true;
       this.comments = new LineageComments(this.versions, this.result);
       this.selected = undefined;
     } catch (error) {
@@ -366,7 +353,19 @@ export class SavedVersionsPane {
     };
     showLabel.append(show, s.unchanged);
     const pair = result.comparisons[this.pair];
-    controls.append(pairLabel, levelLabel, showLabel, action(savedReportExportLabel(this.lang), () => this.openReview(), this.busy));
+    controls.append(pairLabel, levelLabel, showLabel);
+    if (this.versionOrderConfirmed && result.versions.every(version => version.source === "selected")) {
+      const orderLabel = el("label", undefined, "check");
+      const order = el("input");
+      order.type = "checkbox";
+      order.id = "lineage-use-confirmed-order";
+      order.checked = this.useConfirmedReviewOrder;
+      order.disabled = this.busy;
+      order.onchange = () => { this.useConfirmedReviewOrder = order.checked; };
+      orderLabel.append(order, s.useConfirmedOrder);
+      controls.append(orderLabel);
+    }
+    controls.append(action(savedReportExportLabel(this.lang), () => this.openReview(), this.busy));
     this.pane.append(controls);
     this.drawVersionComments(pair.before, pair.after);
     if (pair.unavailable) {
