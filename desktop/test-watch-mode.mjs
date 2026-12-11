@@ -33,7 +33,7 @@ try {
   const doc = path.join(tmp, "manuscript.docx");
   const bytes = fs.readFileSync(path.join(here, "../fixtures/flow-demo.docx"));
   fs.writeFileSync(doc, bytes);
-  let saved = JSON.stringify({ watchRecordsDir: path.join(tmp, "records"), watchArchiveOnly: true });
+  let saved = JSON.stringify({ watchRecordsDir: path.join(tmp, "records") });
   let handlers;
   const loadSettings = () => JSON.parse(saved);
   const newApp = () => {
@@ -51,7 +51,7 @@ try {
   const call = (name, ...args) => handlers.get(`watch:${name}`)(null, ...args);
 
   app = newApp();
-  const first = await call("start", { kind: "local", path: doc, archiveOnly: true });
+  const first = await call("start", { kind: "local", path: doc });
   assert.equal(first.status.canWrite, false);
   assert.deepEqual(loadSettings().watchTarget, { kind: "local", path: doc, archiveOnly: true });
   await app.stopWatching();
@@ -66,11 +66,17 @@ try {
   await call("stop");
   assert.equal(loadSettings().watchTarget, undefined);
 
-  // An explicit new watch (or a legacy saved target) without archiveOnly is writable.
+  // With the preference off, a new watch or a legacy target without a mode is writable.
   const writable = await call("start", { kind: "local", path: doc });
   assert.equal(writable.status.canWrite, true);
+  assert.deepEqual(loadSettings().watchTarget, { kind: "local", path: doc, archiveOnly: false });
   await app.stopWatching();
-  console.log("ok desktop archive-only watch target survives restart independently of the next-start preference");
+
+  saved = JSON.stringify({ ...loadSettings(), watchArchiveOnly: true });
+  app = newApp();
+  const resumedWritable = await call("start", loadSettings().watchTarget);
+  assert.equal(resumedWritable.status.canWrite, true);
+  console.log("ok desktop watch defaults to archive-only and both saved modes survive restart");
 } finally {
   await app?.stopWatching();
   delete globalThis.watchIpcTest;

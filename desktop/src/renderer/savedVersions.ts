@@ -116,7 +116,7 @@ export class SavedVersionsPane {
   private pair = 0;
   private level: LineageLevel = "paragraph";
   private showUnchanged = false;
-  private showTableCells = false;
+  private showTableCells = true;
   private busy = false;
   private notice: "minimum" | "noArchive" | "noInputs" | undefined;
   private error = "";
@@ -124,7 +124,7 @@ export class SavedVersionsPane {
   private current?: CommentHistoryTarget & { cloud?: boolean };
   private features?: Awaited<ReturnType<typeof window.app.historyFeatures>>;
   private versionOrderConfirmed = false;
-  private useConfirmedReviewOrder = false;
+  private useConfirmedReviewOrder = true;
   private historySearchState: HistorySearchState = {};
 
   constructor(
@@ -171,7 +171,7 @@ export class SavedVersionsPane {
       this.versions = items;
       this.historySearchState = {};
       this.versionOrderConfirmed = false;
-      this.useConfirmedReviewOrder = false;
+      this.useConfirmedReviewOrder = true;
       this.result = undefined;
       this.comments = undefined;
       this.commentVersion = undefined;
@@ -217,7 +217,6 @@ export class SavedVersionsPane {
     this.historySearchState = {};
     this.result = undefined;
     this.versionOrderConfirmed = false;
-    this.useConfirmedReviewOrder = false;
     this.comments = undefined;
     this.commentVersion = undefined;
     this.original = undefined;

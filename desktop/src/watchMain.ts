@@ -18,6 +18,7 @@ import { commentLinkUrl } from "../../src/lib/commentReferences";
 import { setLang, t } from "../../src/lib/i18n";
 import type { MicrosoftClient } from "./microsoft";
 import { rememberSource } from "./batchMain";
+import { DEFAULT_SETTINGS } from "./shared";
 import type { AppLang, AppSettings, CommentHistoryTarget, OpenedFile, WatchStatus, WatchTarget, WatchUpdateMessage } from "./shared";
 import { listCommentHistory, readCommentHistory } from "./commentHistory";
 import { readSavedVersionArchive } from "./savedLineage";
@@ -163,6 +164,9 @@ export function registerWatchIpc(d: WatchDeps): void {
   /** 文書の監視を始める (ほかの文書の監視はやめる) */
   async function start(wt: WatchTarget): Promise<WatchUpdateMessage> {
     await stopWatching();
+    const settings = d.loadSettings();
+    const archiveOnly = wt.kind === "local" &&
+      (wt.archiveOnly ?? settings.watchArchiveOnly ?? DEFAULT_SETTINGS.watchArchiveOnly) === true;
     let source: WatchSource | undefined;
     if (wt.kind === "cloud") {
       const ms = d.microsoft();
@@ -173,9 +177,9 @@ export function registerWatchIpc(d: WatchDeps): void {
     }
     const w = new DocWatcher({
       path: wt.kind === "local" ? path.resolve(wt.path) : undefined,
-      archiveOnly: wt.kind === "local" && wt.archiveOnly === true,
+      archiveOnly,
       source,
-      recordsRoot: recordsRoot(d.loadSettings()),
+      recordsRoot: recordsRoot(settings),
       receiptText: (seq, at) => {
         setLang(d.lang());
         return t("commentReceipt", seq, fmtWhen(at));
@@ -201,7 +205,7 @@ export function registerWatchIpc(d: WatchDeps): void {
     });
     const first = await w.start();
     watcher = w;
-    target = wt.kind === "local" ? { kind: "local", path: w.path, archiveOnly: wt.archiveOnly === true } : wt;
+    target = wt.kind === "local" ? { kind: "local", path: w.path, archiveOnly } : wt;
     d.saveSettings({ ...d.loadSettings(), watchTarget: target });
     versionListener?.();
     return message(target, first);

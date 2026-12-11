@@ -174,7 +174,7 @@ export async function showSavedReportExport(
       return { input, field };
     };
     const disclosure = el("div", undefined, "report-export-disclosure");
-    const customize = checkbox(s.customize, false);
+    const customize = checkbox(s.customize, true);
     const options = el("fieldset");
     const includeText = checkbox(s.includeText, true);
     const includeComments = checkbox(s.includeComments, true);

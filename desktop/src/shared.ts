@@ -133,7 +133,7 @@ export interface AnalysisSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   extensions: {},
   analysis: { gapThresholdHours: 1, bulkChars: 150, bucket: "auto", chartSplit: true },
-  askFolderDropPurpose: false,
+  askFolderDropPurpose: true,
   lineagePreview: true,
   revisionHistoryIndexPreview: true,
   historicalSearchPreview: true,
@@ -143,7 +143,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reviewCommentWrite: true,
   openSvgInBrowser: true,
   checkForUpdates: true,
-  watchArchiveOnly: false,
+  watchArchiveOnly: true,
 };
 
 export interface OpenedFile {
