@@ -88,6 +88,7 @@ try {
   const rows = listCommentHistory(reopened);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].present, false);
+  assert.equal(rows[0].receiptPending, false);
   assert.deepEqual(rows[0].tags, ["出典確認", "判断"]);
   const detail = await readCommentHistory(reopened, key);
   assert.equal(detail.version.n, third.version.n);

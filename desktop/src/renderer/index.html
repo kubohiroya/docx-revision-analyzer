@@ -17,7 +17,7 @@
         <button id="open-url"></button>
         <span id="file-name" class="file-name"></span>
         <button id="watch" hidden></button>
-        <span id="watch-state" class="watch-state" hidden></span>
+        <span id="watch-state" class="watch-state" role="status" hidden></span>
         <button id="lock-template" hidden></button>
       </div>
       <nav class="tabs" role="tablist">
@@ -105,6 +105,7 @@
           <button id="watch-records-open"></button>
         </div>
         <p id="watch-records-note" class="hint"></p>
+        <label class="check-row"><input id="watch-archive-only" type="checkbox" /> <span id="l-watch-archive-only"></span></label>
         <label class="check-row"><input id="lineage-enabled" type="checkbox" /> <span id="l-lineage-enabled"></span></label>
         <label class="check-row"><input id="branch-timeline-enabled" type="checkbox" /> <span id="l-branch-timeline-enabled"></span></label>
         <label class="check-row"><input id="revision-history-index" type="checkbox" /> <span id="l-revision-history-index"></span></label>

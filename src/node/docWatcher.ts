@@ -285,7 +285,7 @@ export interface WatchSource {
 /** ローカルのファイルの読み取り元 */
 export function fileSource(
   docPath: string,
-  opts: { debounceMs?: number; statPollMs?: number; isOpen?: (p: string) => Promise<boolean> } = {}
+  opts: { archiveOnly?: boolean; debounceMs?: number; statPollMs?: number; isOpen?: (p: string) => Promise<boolean> } = {}
 ): WatchSource {
   const abs = path.resolve(docPath);
   const statKey = () => {
@@ -297,10 +297,10 @@ export function fileSource(
     }
   };
   let lastStat = statKey();
-  return {
+  const source: WatchSource = {
     location: abs,
     name: path.basename(abs),
-    canWrite: true,
+    canWrite: opts.archiveOnly !== true,
     async read() {
       let last: unknown;
       for (let i = 0; i < 6; i++) {
@@ -349,15 +349,18 @@ export function fileSource(
         if (debounce) clearTimeout(debounce);
       };
     },
-    isOpen: () => (opts.isOpen ?? isOpenInWord)(abs),
-    async write(bytes) {
-      // 書きかけのファイルを読まれないよう、同じフォルダの一時ファイルに書いてから置き換える
+  };
+  if (source.canWrite) {
+    source.isOpen = () => (opts.isOpen ?? isOpenInWord)(abs);
+    source.write = async (bytes) => {
+      // Replace the original only after the temporary file has been fully written.
       const tmp = path.join(path.dirname(abs), `.~dra-${path.basename(abs)}.tmp`);
       await fs.promises.writeFile(tmp, bytes);
       await fs.promises.rename(tmp, abs);
       lastStat = statKey();
-    },
-  };
+    };
+  }
+  return source;
 }
 
 // ---------------------------------------------------------------------------
@@ -393,6 +396,8 @@ export interface ReceiptsWritten {
 export interface DocWatcherOptions {
   /** 監視するローカルの文書 (source を指定しないとき) */
   path?: string;
+  /** Archive local files without writing receipt replies to them. */
+  archiveOnly?: boolean;
   /** 読み取り元 (OneDrive / SharePoint の文書など)。指定しなければ path のファイル */
   source?: WatchSource;
   /** 記録の保管先 (この下に文書ごとのフォルダを作る) */
@@ -425,7 +430,7 @@ export class DocWatcher {
   constructor(private readonly o: DocWatcherOptions) {
     this.now = o.now ?? (() => new Date());
     if (o.source) this.source = o.source;
-    else if (o.path) this.source = fileSource(o.path, { debounceMs: o.debounceMs, statPollMs: o.statPollMs, isOpen: o.isOpen });
+    else if (o.path) this.source = fileSource(o.path, o);
     else throw new Error("DocWatcher: path or source is required");
   }
 
@@ -460,7 +465,7 @@ export class DocWatcher {
           // 消えた・読めない (名前を変えている途中など): 次の変化を待つ
           return;
         }
-        await this.process(r.bytes, r.mtime, "saved");
+        if (!this.stopped) await this.process(r.bytes, r.mtime, "saved");
       });
     }, onError);
     if (this.source.canWrite) {
@@ -470,9 +475,12 @@ export class DocWatcher {
     return u;
   }
 
-  /** 監視をやめる (監視した期間の終わりを記録する) */
-  stop(): void {
-    if (this.stopped) return;
+  /** Stop listening immediately and resolve once in-flight work has drained. */
+  async stop(): Promise<void> {
+    if (this.stopped) {
+      await this.busy;
+      return;
+    }
     this.stopped = true;
     this.unsubscribe?.();
     if (this.closeTimer) clearInterval(this.closeTimer);
@@ -481,6 +489,7 @@ export class DocWatcher {
       if (last && !last.end) last.end = this.now().toISOString();
       this.archive.saveInfo();
     }
+    await this.busy;
   }
 
   /** いまのコメントの状態 */
@@ -515,7 +524,7 @@ export class DocWatcher {
       events = a.appendEvents(diffComments(a.commentState(), await extractComments(bytes), now, sha256));
       // 新しく見たコメントへの返信を待ち行列に入れる (書き込める読み取り元だけ)
       const seen = events.filter((e) => e.type === "seen");
-      if (seen.length && this.source.canWrite) {
+      if (seen.length && this.source.canWrite && !this.stopped) {
         const q = a.receipts();
         const queued = new Set([...q.pending, ...q.written, ...q.skipped].map((r) => r.key));
         for (const e of seen) if (!queued.has(e.key)) q.pending.push({ key: e.key, seq: e.seq, queuedAt: now.toISOString() });
@@ -527,7 +536,7 @@ export class DocWatcher {
     a.info.lastSeenAt = now.toISOString();
     a.saveInfo();
     const u: WatchUpdate = { ...base, version, events, comments: this.comments(), gap };
-    if (kind !== "initial" && kind !== "catchUp") this.o.onUpdate(u);
+    if (!this.stopped && kind === "saved") this.o.onUpdate(u);
     return u;
   }
 
@@ -537,7 +546,7 @@ export class DocWatcher {
       if (this.stopped || !this.archive || !this.source.canWrite) return;
       const q = this.archive.receipts();
       if (q.pending.length === 0) return;
-      if (await this.source.isOpen?.()) return;
+      if (await this.source.isOpen?.() || this.stopped) return;
       await this.writeReceipts();
     });
   }
@@ -545,10 +554,12 @@ export class DocWatcher {
   private async writeReceipts(): Promise<void> {
     const a = this.archive;
     let { bytes, mtime } = await this.source.read();
+    if (this.stopped) return;
     // 最後に読んだときから変わっていれば、先に記録する
     if (sha256Of(bytes) !== a.info.lastSha256) {
       await this.process(bytes, mtime, "saved");
       ({ bytes, mtime } = await this.source.read());
+      if (this.stopped) return;
     }
     const q = a.receipts();
     if (q.pending.length === 0) return;
@@ -558,18 +569,18 @@ export class DocWatcher {
       q.pending.map((p) => ({ key: p.key, text: this.o.receiptText(p.seq, now) })),
       { now }
     );
+    if (this.stopped) return;
     const seqOf = new Map(q.pending.map((p) => [p.key, p.seq]));
     const written = r.written.map((key) => ({ key, seq: seqOf.get(key)! }));
     const skipped = r.skipped.map((s) => ({ key: s.key, seq: seqOf.get(s.key)!, reason: s.reason }));
     let sha256 = a.info.lastSha256 ?? "";
     if (written.length) {
+      const latest = await this.source.read();
+      if (sha256Of(latest.bytes) !== sha256Of(bytes) || (await this.source.isOpen?.()) || this.stopped) return;
       sha256 = sha256Of(r.bytes);
-      // 書き込みによる変化を新しい版として扱わないよう、先に記録する
+      // Record the receipt write before replacing the file so it is not archived as a new draft.
       a.info.toolWrites.push({ sha256, at: now.toISOString() });
       a.saveInfo();
-      // 書き込む直前に、文書が変わっていないか・開かれていないかを確かめる
-      const latest = await this.source.read();
-      if (sha256Of(latest.bytes) !== sha256Of(bytes) || (await this.source.isOpen?.())) return;
       await this.source.write!(r.bytes);
       a.info.lastSha256 = sha256;
       a.saveInfo();
@@ -579,6 +590,6 @@ export class DocWatcher {
     q.written.push(...written.map((w) => ({ ...w, at: now.toISOString(), sha256 })));
     q.skipped.push(...skipped.map((s) => ({ ...s, at: now.toISOString() })));
     a.saveReceipts(q);
-    this.o.onReceipts?.({ path: this.path, written, skipped, sha256 });
+    if (!this.stopped) this.o.onReceipts?.({ path: this.path, written, skipped, sha256 });
   }
 }

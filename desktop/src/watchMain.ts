@@ -7,7 +7,7 @@
  *      問い合わせではサインインのためにブラウザを開かない。アプリが前面にないときは間隔を延ばす
  *  - 保存ごとの版とコメントの出来事を、記録のフォルダ (既定はアプリのデータフォルダの watch/) に積む
  *  - ローカルの文書が閉じられたことを検知したら、新しく見たコメントに「保全済み」の返信を書き込む
- *    (URL から開いた文書には書き込まない。読み取りだけの権限で開いているため)
+ *    (保全のみで監視する文書と、URL から開いた文書は読み取り専用)
  * 処理の本体は src/node/docWatcher.ts。監視している文書は設定に覚えておき、次に起動したら監視を再開する。
  */
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
@@ -129,13 +129,21 @@ function cloudSource(ms: MicrosoftClient, t: Extract<WatchTarget, { kind: "cloud
 }
 
 /** 監視をやめる (設定に覚えた監視している文書は消さない。アプリの終了時など) */
-export function stopWatching(): void {
-  watcher?.stop();
+export async function stopWatching(): Promise<void> {
+  const stopped = watcher?.stop();
   watcher = undefined;
   target = undefined;
+  await stopped;
 }
 
 export function registerWatchIpc(d: WatchDeps): void {
+  let watchTransition: Promise<unknown> = Promise.resolve();
+  function changeWatch<T>(action: () => Promise<T>): Promise<T> {
+    const next = watchTransition.then(action);
+    watchTransition = next.catch(() => undefined);
+    return next;
+  }
+
   const send = (channel: string, payload: unknown) => d.window()?.webContents.send(channel, payload);
   const sendError = (err: unknown) => send("watch:error", err instanceof Error ? err.message : String(err));
   const message = (t: WatchTarget, u: WatchUpdate): WatchUpdateMessage => ({
@@ -154,8 +162,7 @@ export function registerWatchIpc(d: WatchDeps): void {
 
   /** 文書の監視を始める (ほかの文書の監視はやめる) */
   async function start(wt: WatchTarget): Promise<WatchUpdateMessage> {
-    stopWatching();
-    const s = d.loadSettings();
+    await stopWatching();
     let source: WatchSource | undefined;
     if (wt.kind === "cloud") {
       const ms = d.microsoft();
@@ -166,8 +173,9 @@ export function registerWatchIpc(d: WatchDeps): void {
     }
     const w = new DocWatcher({
       path: wt.kind === "local" ? path.resolve(wt.path) : undefined,
+      archiveOnly: wt.kind === "local" && wt.archiveOnly === true,
       source,
-      recordsRoot: recordsRoot(s),
+      recordsRoot: recordsRoot(d.loadSettings()),
       receiptText: (seq, at) => {
         setLang(d.lang());
         return t("commentReceipt", seq, fmtWhen(at));
@@ -193,22 +201,21 @@ export function registerWatchIpc(d: WatchDeps): void {
     });
     const first = await w.start();
     watcher = w;
-    target = wt.kind === "local" ? { kind: "local", path: path.resolve(wt.path) } : wt;
-    s.watchTarget = target;
-    d.saveSettings(s);
+    target = wt.kind === "local" ? { kind: "local", path: w.path, archiveOnly: wt.archiveOnly === true } : wt;
+    d.saveSettings({ ...d.loadSettings(), watchTarget: target });
     versionListener?.();
     return message(target, first);
   }
 
-  ipcMain.handle("watch:start", (_e, wt: WatchTarget) => start(wt));
+  ipcMain.handle("watch:start", (_e, wt: WatchTarget) => changeWatch(() => start(wt)));
 
-  ipcMain.handle("watch:stop", () => {
-    stopWatching();
+  ipcMain.handle("watch:stop", () => changeWatch(async () => {
+    await stopWatching();
     const s = d.loadSettings();
     s.watchTarget = undefined;
     d.saveSettings(s);
     return statusOf(s);
-  });
+  }));
 
   ipcMain.handle("watch:status", () => statusOf(d.loadSettings()));
 
@@ -231,21 +238,21 @@ export function registerWatchIpc(d: WatchDeps): void {
   });
 
   ipcMain.handle("watch:choose-records-dir", async (_e, reset?: boolean) => {
-    const s = d.loadSettings();
-    if (reset) {
-      s.watchRecordsDir = undefined;
-    } else {
+    let directory: string | undefined;
+    if (!reset) {
       const r = await dialog.showOpenDialog(d.window()!, {
         properties: ["openDirectory", "createDirectory"],
-        defaultPath: recordsRoot(s),
+        defaultPath: recordsRoot(d.loadSettings()),
       });
-      if (r.canceled || r.filePaths.length === 0) return statusOf(s);
-      s.watchRecordsDir = r.filePaths[0];
+      if (r.canceled || r.filePaths.length === 0) return statusOf(d.loadSettings());
+      directory = r.filePaths[0];
     }
-    d.saveSettings(s);
-    // 監視中なら、新しい保管先で監視し直す
-    if (watcher && target) await start(target);
-    return statusOf(d.loadSettings());
+    return changeWatch(async () => {
+      d.saveSettings({ ...d.loadSettings(), watchRecordsDir: directory });
+      // Retain the active document and mode when switching the records directory.
+      if (watcher && target) await start(target);
+      return statusOf(d.loadSettings());
+    });
   });
 
   ipcMain.handle("watch:open-records", async () => {
