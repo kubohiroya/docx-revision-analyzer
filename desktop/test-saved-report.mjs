@@ -280,16 +280,32 @@ try {
 
     const withoutLinks = analysis.project({ ...scope, includeLinks: false, range: 0 }, "ja", labels);
     assert(withoutLinks.threads.some((item) => item.messages[1].author === "Reviewer"));
-    assert(!JSON.stringify(withoutLinks).includes(direct));
-    assert(!JSON.stringify(withoutLinks).includes(target));
+    const withoutLinksHtml = savedReportHtml(withoutLinks);
+    for (const value of ["report-direct", "report-labelled"]) assert(!withoutLinksHtml.includes(value), value);
     assert(withoutLinks.clips.every((item) => item.text.length <= 20));
     assert.deepEqual(rewritten(withoutLinks)?.characterChanges, rewritten(report)?.characterChanges);
     assert(!JSON.stringify(withoutLinks).includes("第一ページの周辺情報。"));
-    assert.equal(analysis.project({ ...scope, includeDeleted: false }, "ja", labels).threads.length, 0);
-    assert.equal(analysis.project({ ...scope, includeComments: false }, "ja", labels).threads.length, 0);
+    for (const restrictions of [{ includeDeleted: false }, { includeComments: false }]) {
+      const restricted = analysis.project({ ...scope, ...restrictions }, "ja", labels);
+      const restrictedHtml = savedReportHtml(restricted);
+      assert.equal(restricted.threads.length, 0);
+      assert(!restricted.pairs.some((pair) => pair.changes.some((change) => change.kind === "comment")));
+      assert(rewritten(restricted));
+      for (const value of ["検証結果", "Reviewer", "report-direct", "report-labelled", "出典確認"]) {
+        assert(!restrictedHtml.includes(value), value);
+      }
+    }
     const withoutText = analysis.project({ ...scope, includeText: false }, "ja", labels);
     assert.equal(withoutText.clips.length, 0);
     assert(rewritten(withoutText) && !("characterChanges" in rewritten(withoutText)));
+    assert(withoutText.threads.length && withoutText.threads.every((item) => item.original === undefined));
+    assert(withoutText.pairs.every((pair) => pair.changes.every((change) =>
+      !("searchText" in change) && [...change.before, ...change.after].every((passage) =>
+        !("heading" in passage) && !("excerpt" in passage)))));
+    const withoutTextHtml = savedReportHtml(withoutText);
+    assert(!withoutTextHtml.includes(quote));
+    assert(!withoutTextHtml.includes("第一ページの周辺情報。"));
+    assert(withoutTextHtml.includes("検証結果"));
     assert(!JSON.stringify(report).includes("位置未確定の注記"));
     const includeUnlocated = analysis.project({ ...scope, includeUnlocated: true }, "ja", labels);
     const [unlocated] = includeUnlocated.drafts[1].unlocated;

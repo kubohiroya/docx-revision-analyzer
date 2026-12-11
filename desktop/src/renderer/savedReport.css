@@ -352,6 +352,9 @@
 .report-export-actions h2 { margin-inline-end: auto; }
 .report-export-actions button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text, white); }
 .report-export-count { display: block; text-align: end; }
+.report-export-disclosure { margin-block: 8px; }
+.report-export-disclosure fieldset { display: flex; flex-wrap: wrap; gap: 4px 16px; min-width: 0; margin: 4px 0 0; border: 1px solid var(--line); border-radius: 7px; }
+.report-export-disclosure input { accent-color: var(--accent); }
 .report-path-controls { margin-block: 8px; }
 .report-branch-selectors { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-top: 7px; }
 .report-path-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
