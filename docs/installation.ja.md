@@ -137,7 +137,7 @@ npm と単体バイナリの公開コマンドを1つに統合しました。呼
 | [v0.5.0（プレビュー・手動入手）](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
 
 v0.5.0 を手動でダウンロードすると、保存版の Word の変更履歴とコメントを横断検索し、当時の位置を確認できます。
-OneDrive / SharePoint の過去版の取り込みや保存版の比較は[利用ガイド](usage.ja.md#デスクトップアプリ-プレビュー)を参照してください。
+初回起動、原稿の準備、保存版の比較、HTML での共有は[デスクトップ版 利用マニュアル](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/)を参照してください。OneDrive / SharePoint の過去版の取り込みは[利用ガイド](usage.ja.md#デスクトップアプリ-プレビュー)にも記載しています。
 
 ソースからの起動は [desktop/README.md](../desktop/README.md)、パッケージの作成は [desktop/DISTRIBUTION.md](../desktop/DISTRIBUTION.md) を参照してください。
 

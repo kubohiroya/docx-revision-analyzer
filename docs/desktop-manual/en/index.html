@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Docx Revision Analyzer desktop manual. Work with Word Track Changes, compare saved drafts, search for comments, and share HTML reports.">
+<title>Desktop User Manual | Docx Revision Analyzer</title>
+<link rel="canonical" href="https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/">
+<link rel="alternate" hreflang="ja" href="https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/">
+<link rel="alternate" hreflang="en" href="https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/">
+<link rel="stylesheet" href="../../assets/docs-site.css">
+</head>
+<body>
+<a class="skip" href="#guide">Skip to the manual</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-name" href="../../">Docx Revision Analyzer</a>
+    <nav aria-label="Product documentation">
+      <ul>
+        <li><a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/main/README.md">README</a></li>
+        <li><a href="../../">Documentation</a></li>
+        <li><a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/main/docs/installation.md#desktop-app">Installation</a></li>
+        <li><a href="./" aria-current="page">Desktop Manual</a></li>
+        <li><a href="../" lang="ja" hreflang="ja">日本語</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Desktop User Manual</h1>
+    <p>Review how a Word document was written, compare saved drafts, and share selected changes and comments.</p>
+    <p>The main procedures use the <a href="https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0">v0.5.0 prerelease</a> for macOS and Windows. For the regular v0.3.0 release, see <a href="#versions">instructions by version</a>.</p>
+    <p>The <a href="#development-features">five improvements in the development build</a> were added after v0.5.0. Instructions that use them are labeled “development build.”</p>
+  </div>
+</header>
+<div class="wrap guide-shell">
+<div class="layout">
+  <nav class="toc" aria-labelledby="contents-title">
+    <h2 id="contents-title">Contents</h2>
+    <div class="toc-groups">
+      <div class="toc-group">
+        <h3>Get started</h3>
+        <ul>
+          <li><a href="#start">Find a procedure by task</a></li>
+          <li><a href="#install">Install and open the app</a></li>
+          <li><a href="#practice">Practice with sample drafts</a></li>
+          <li><a href="#prepare">Prepare Word files</a></li>
+        </ul>
+      </div>
+      <div class="toc-group">
+        <h3>Review and archive</h3>
+        <ul>
+          <li><a href="#read">Review one document</a></li>
+          <li><a href="#pages">View pages as saved</a></li>
+          <li><a href="#watch">Archive drafts as you write</a></li>
+        </ul>
+      </div>
+      <div class="toc-group">
+        <h3>Compare and share</h3>
+        <ul>
+          <li><a href="#compare">Compare drafts</a></li>
+          <li><a href="#history">Find past changes and comments</a></li>
+          <li><a href="#cloud">Open cloud documents and past versions</a></li>
+          <li><a href="#feedback">Write feedback to a draft</a></li>
+          <li><a href="#export">Share figures and comparisons</a></li>
+        </ul>
+      </div>
+      <div class="toc-group">
+        <h3>Batch work and maintenance</h3>
+        <ul>
+          <li><a href="#batch">Review submissions in batch</a></li>
+          <li><a href="#template">Distribute a Track Changes template</a></li>
+          <li><a href="#settings">Manage settings and records</a></li>
+          <li><a href="#trouble">Troubleshoot</a></li>
+          <li><a href="#versions">Instructions by version</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main id="guide" tabindex="-1">
+    <section id="start">
+      <h2>Find a procedure by task</h2>
+      <p>If you are new to the app, use the <a href="#practice">three practice drafts</a> to compare, search, and share. If you use the regular release, start with <a href="#v030">comparing and exporting in v0.3.0</a>.</p>
+      <ul class="choices">
+        <li><a href="#read"><strong>Review how a document was written</strong><span>Open one document to see when edits occurred and where they appeared on the page.</span></a></li>
+        <li><a href="#compare"><strong>Compare early, intermediate, and final drafts</strong><span>Read the text side by side and see which passages and comments changed.</span></a></li>
+        <li><a href="#history"><strong>Find a change or comment that disappeared</strong><span>Search archived or manually saved versions and open the passage as it existed then.</span></a></li>
+        <li><a href="#batch"><strong>Review a folder of submissions</strong><span>Create figures and an index for local or Teams submissions.</span></a></li>
+      </ul>
+    </section>
+
+    <section id="install">
+      <h2>Install and open the app</h2>
+      <p>You need the desktop app and a Word <code>.docx</code> file. You can analyze local documents without signing in to Microsoft.</p>
+      <h3>macOS</h3>
+      <ol>
+        <li>Under <strong>Assets</strong>, download the Universal <code>.dmg</code> for Apple Silicon or Intel. <a href="https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0">GitHub Releases</a></li>
+        <li>Open the DMG and drag <strong>Docx Revision Analyzer</strong> into <strong>Applications</strong>.</li>
+        <li>Open the app from <strong>Applications</strong>. If macOS blocks it with a developer or verification warning, dismiss the warning and verify that you downloaded the file from the project's release page.</li>
+        <li>In <strong>System Settings</strong>, open <strong>Privacy &amp; Security</strong>. Under <strong>Security</strong>, choose <strong>Open Anyway</strong> for <strong>Docx Revision Analyzer</strong>, then follow the prompts. <a href="https://support.apple.com/en-us/102445">Apple's instructions for opening the app</a></li>
+      </ol>
+      <h3>Windows</h3>
+      <ol>
+        <li>Under <strong>Assets</strong>, download <code>Docx-Revision-Analyzer-Setup-0.5.0.exe</code>. The same installer supports x64 and ARM64. <a href="https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0">GitHub Releases</a></li>
+        <li>Run the installer and follow the prompts.</li>
+        <li>Open <strong>Docx Revision Analyzer</strong> from the Start menu. If installation is restricted on your organization's computer, show the release page to your administrator.</li>
+      </ol>
+      <h3>Check the interface language and version</h3>
+      <ol>
+        <li>Open <strong>Settings</strong> (<span lang="ja">設定</span> in Japanese).</li>
+        <li>Under <strong>Language</strong> (<span lang="ja">表示言語</span>), choose <strong>English</strong> to match the labels in this manual.</li>
+        <li>Find the version in <strong>About</strong> at the bottom of Settings.</li>
+      </ol>
+      <p class="note">The v0.5.0 prerelease is a manual download. To switch from the regular release, download its installer from GitHub Releases.</p>
+    </section>
+
+    <section id="practice">
+      <h2>Practice comparing, searching, and sharing</h2>
+      <p>The v0.5.0 exercise uses three drafts of a fictional reading event attendance record. The first draft says 12 people attended. The intermediate draft changes that number to 18 and includes a comment asking the author to check the sign-in sheet. In the final draft the number remains 18, the tracked edits have been accepted, and the comment has been deleted. The example files and their text are in Japanese. Copy the filenames and tag shown below as needed.</p>
+      <p><a href="../examples/report-practice.zip" download>Download the three practice drafts (ZIP)</a></p>
+      <ol>
+        <li><strong>Read the intermediate draft's Track Changes.</strong> Extract the ZIP. Click <strong>Open .docx…</strong> and choose <code lang="ja">02-中間稿.docx</code>. In <strong>Chart</strong>, find the downward bar for the removal of <span lang="ja">12名</span> and the upward bar for the addition of <span lang="ja">18名</span>.</li>
+        <li><strong>Compare the first two drafts.</strong> Under <strong>Saved versions</strong>, choose <strong>Choose folders</strong> and select <span lang="ja">読み聞かせ会の参加記録</span>. In <strong>Review changes and comments</strong>, select the rewritten attendance count in the change list. Verify that the before version is <code lang="ja">01-初稿.docx</code> with 12 and the after version is <code lang="ja">02-中間稿.docx</code> with 18.</li>
+        <li><strong>Find the comment that disappeared.</strong> Close the review. On the <strong>Saved versions</strong> tab, order the files <code>01</code>, <code>02</code>, <code>03</code>, then click <strong>Compare</strong>. Open <strong>Search saved history</strong> from that tab. Filter by comment and tag <code lang="ja">#出典確認</code>. After the drafts finish loading, open the intermediate draft's result. Check that it was not observed in a later version and that the saved quotation says <span lang="ja">受付表</span> (sign-in sheet). Choose <code lang="ja">03-最終稿.docx</code> as the version to find the matching passage in.</li>
+        <li><strong>Save one change as HTML.</strong> Close the search and choose <strong>Review changes and comments</strong>. Include the first and intermediate drafts and clear the final draft. Select <strong>Export</strong> on the attendance change. Open <strong>HTML preview</strong> and check the two drafts, one change, and the change from 12 to 18. Open the comment bubble to read the note about the sign-in sheet. Click <strong>Save HTML…</strong> and open the file in your browser to verify its contents.</li>
+      </ol>
+      <p class="note">If the before and after drafts are reversed in v0.5.0, extract the ZIP again using a tool that preserves file modification times. In the development build, confirm <code>01</code>, <code>02</code>, <code>03</code> with <strong>Compare</strong>, then <a href="#compare-order">reopen the review with the confirmed order</a>. Check both filenames before continuing.</p>
+    </section>
+
+    <section id="prepare">
+      <h2>Prepare Word files</h2>
+      <p>Open one draft to see when and where its recorded edits occurred. To see what changed between drafts, put files saved at different stages of the same manuscript in one folder. Use Word documents that open in Word and end in <code>.docx</code>. For an older <code>.doc</code> file, open it in Word and save it as <code>.docx</code>. If you have a PDF, locate the original Word document.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Input</th><th scope="col">Files to prepare</th><th scope="col">What to open</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">One manuscript</th><td>One <code>.docx</code> with timestamped Track Changes still present to follow edits in the chart and flow.</td><td>Choose <strong>Open .docx…</strong>, then <strong>Chart</strong> or <strong>Flow</strong>.</td></tr>
+            <tr><th scope="row">Saved drafts of one manuscript</th><td>Two or more <code>.docx</code> files in one folder, each from a different stage. The saved text can be compared even if Track Changes was off.</td><td>Go to <strong>Saved versions</strong>, then <strong>Choose folders</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="prepare-single">Follow the edits in one manuscript</h3>
+      <ol>
+        <li>Open the document in Word. Use the markup controls on the <strong>Review</strong> tab to check that the insertions and deletions you want to analyze are visible. To record future edits, turn on <strong>Track Changes</strong> before editing.</li>
+        <li>Save the <code>.docx</code> with its markup intact. If you plan to accept or reject changes, save a separate copy first for review.</li>
+        <li>Open the review copy and check for edit times in Chart. If the app reports missing dates, see <a href="#keep-dates">how to keep timestamps for future edits</a>.</li>
+      </ol>
+      <p class="note">Track Changes records edits from the time you enable it. Look for a saved draft from the time of the edit to inspect changes that were accepted, rejected, or made with tracking off. The time-based totals omit changes whose timestamps were removed.</p>
+      <h3 id="prepare-folder">Compare saved drafts in a folder</h3>
+      <ol>
+        <li>Save the first draft in Word. Use <strong>Save As</strong> when you revise it so each stage has its own <code>.docx</code>. If the drafts already exist, copy them into a local comparison folder.</li>
+        <li>Use version numbers or dates in filenames. Keep unrelated documents and backup copies outside the folder, as the app also reads <code>.docx</code> files in its subfolders.</li>
+        <li>Open <strong>Saved versions</strong> and click <strong>Choose folders</strong>, or drop the folder on that tab. In the development build, you can <a href="#folder-drop">choose what to do with a dropped folder</a> from any tab. Check the filenames and timestamps in the version list. If timestamps differ from the actual draft order, <a href="#compare-order">confirm the draft order</a>.</li>
+      </ol>
+      <figure>
+        <figcaption>Example folder containing three drafts of one research report</figcaption>
+        <pre class="folder-example"><code>Research report drafts/
+├─ 01-first-draft.docx
+├─ 02-revised-draft.docx
+└─ 03-final-draft.docx</code></pre>
+      </figure>
+      <p>The comparison uses the body text and headings saved in each draft. It can compare a final draft with all changes accepted against a separately saved first draft. Include drafts with the original Word comments or markup to inspect them. File modification times identify saved versions. A comparison cannot tell when each edit between two saves took place.</p>
+      <p>To create figures for separate manuscripts in the same folder, follow <a href="#batch">the batch review procedure</a>.</p>
+    </section>
+
+    <section id="read">
+      <h2>Review one document</h2>
+      <p>Use <strong>Chart</strong> to find periods of editing, then <strong>Flow</strong> to see where the edits appeared. Start with a <code>.docx</code> that retains timestamped changes. <a href="#prepare-single">Prepare one manuscript</a></p>
+      <p><a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/desktop-v0.5.0/fixtures/flow-demo.docx">Download the sample Word document (flow-demo.docx)</a></p>
+      <ol>
+        <li>Click <strong>Open .docx…</strong> and select the document, or drag a single <code>.docx</code> into the window from Finder or File Explorer.</li>
+        <li>In <strong>Chart</strong>, compare the times on the horizontal axis with upward bars for additions and downward bars for deletions. The line shows the total character count on the right-hand scale. The legend identifies fine edits in green, bulk insertions in orange, and detected moves in blue.</li>
+        <li>To see detail in a long document, switch the time step to <strong>Minute</strong>, <strong>Hour</strong>, <strong>Day</strong>, or <strong>Auto</strong>. Use <strong>Split at idle gaps</strong> to separate editing periods with a gap at least as long as the chosen threshold.</li>
+        <li>In <strong>Flow</strong>, the first column shows the state just before the first edit. Each later column shows the end of an editing interval. Follow the bands to track paragraphs, tables, or figures. Widening bands show additions, red bands that stop show deletions, and blue bands show moves.</li>
+        <li>For a long timeline, set the start and end dates. Increase the idle-gap threshold in hours to combine more edits into each interval, or decrease it to show finer intervals. A new installation uses one hour.</li>
+        <li>In <strong>Highlights</strong>, read <strong>When</strong>, <strong>Category</strong>, <strong>Why</strong>, and <strong>Text</strong>. Click <strong>Flow</strong> or <strong>Chart</strong> on a row to locate it. The standard bulk insertion threshold is 150 characters. A custom rules file can change the classification.</li>
+      </ol>
+      <figure>
+        <img src="../../images/desktop-manual/chart.jpg" width="1600" height="1035" loading="lazy" alt="Chart with time-step and save controls above bars for additions and deletions and a line for total characters.">
+        <figcaption>The sample chart in v0.5.0, shown with the Japanese interface. Additions, deletions, and the total character count share a time axis.</figcaption>
+      </figure>
+      <h3>Zoom and go to a page</h3>
+      <ul>
+        <li>Drag to pan. Hold <kbd>⌘</kbd> on macOS or <kbd>Ctrl</kbd> on Windows while scrolling to zoom, or pinch on a trackpad. The zoom controls also let you fit the figure or return to 100%.</li>
+        <li>Click or drag in the minimap to move, and double-click it to fit the whole figure. Drag its inner frame to resize it. With the pointer over the minimap, use the arrows to move it to another corner.</li>
+        <li>Click a page in Flow to highlight it and open details on the right. Use <kbd>↑</kbd> and <kbd>↓</kbd> for adjacent pages, <kbd>←</kbd> and <kbd>→</kbd> for the same page in another column, and <kbd>Esc</kbd> to close. Drag the divider to resize the panes.</li>
+      </ul>
+      <p class="note">Under the standard rules, a bulk insertion means the same author inserted at least the threshold number of characters at the same recorded time. Moving a large passage can produce the same pattern. Check the original drafts or discuss the edits with the author when you need more context.</p>
+    </section>
+
+    <section id="pages">
+      <h2>View pages as saved</h2>
+      <p>Select a page in Flow to compare the schematic layout with a PDF created from the draft saved at that time.</p>
+      <ol>
+        <li>In Settings, enable the saved pages option that creates a PDF of each saved version for the right-hand Flow pane.</li>
+        <li>Install LibreOffice for local documents and archived copies. If Settings cannot find it, choose the installed app manually or use automatic detection. OneDrive converts the latest cloud document opened from a URL. <a href="https://www.libreoffice.org/">LibreOffice</a></li>
+        <li>In <strong>Flow</strong>, click a page in the column you want to inspect. Choose <strong>Saved pages</strong> at the top of the right pane. Click <strong>Schematic</strong> to switch back.</li>
+        <li>Check the version, time, and page number when the PDF finishes. Use <kbd>↑</kbd> and <kbd>↓</kbd> for pages and <kbd>←</kbd> and <kbd>→</kbd> for columns. If <strong>Try again</strong> appears, check LibreOffice or the connection.</li>
+      </ol>
+      <figure>
+        <img src="../../images/desktop-manual/saved-page.jpg" width="1600" height="1035" loading="lazy" alt="The Flow schematic on the left and the first PDF page of a saved version on the right.">
+        <figcaption>A saved page in the right pane, shown with the Japanese interface. The pane heading identifies the version.</figcaption>
+      </figure>
+      <ul>
+        <li>For a document you have not watched, open the last column. An earlier column needs a version saved and archived between that interval's last edit and the next edit. Choose another column if no saved version is available.</li>
+        <li>LibreOffice and Word may lay out lines or pages differently. In Settings, choose 96 dpi, 150 dpi (the default), or the original image resolution. Keep embedded fonts when letter shapes matter. The app retains fonts in vertical text. New choices take effect for the next PDF it generates.</li>
+        <li>PDFs made while watching are stored with the archive. Otherwise, the app caches its ten most recent PDFs.</li>
+      </ul>
+    </section>
+
+    <section id="watch">
+      <h2>Archive drafts as you write</h2>
+      <p>Start watching a document when you begin writing. Later, you can revisit the drafts and comments the app recorded while watching, including markup you have accepted or comments you have since deleted.</p>
+      <h3 id="watch-mode">Choose whether to write replies to the original</h3>
+      <ul>
+        <li><strong>The development build defaults to archive-only monitoring.</strong> In the document monitoring section of Settings, check <strong>Archive local documents without writing replies (applies the next time watching starts)</strong>. <strong>Watch for saves (archive only)</strong> stores drafts and comments without writing replies to the original. The same rule applies to files opened locally from a OneDrive sync folder.</li>
+        <li><strong>To write automatic replies.</strong> Click <strong>Stop watching</strong> if watching is active. Turn off the archive-only setting and start again with <strong>Watch for saves</strong>. After the file closes in Word, the app adds a “preserved” reply to each newly archived comment. The active watch keeps the mode it started with, including when it resumes after an app restart.</li>
+        <li><strong>Local monitoring in v0.5.0.</strong> This release writes automatic replies after the file closes in Word. To keep the original intact, make a copy in another location and watch the copy.</li>
+        <li><strong>OneDrive or SharePoint documents opened from a URL.</strong> The app watches them in read-only mode in either setting.</li>
+      </ul>
+      <ol>
+        <li>In the document monitoring section of Settings, check <strong>Records are kept in</strong>. The default is the <code>watch/</code> directory in the app's data folder. Select <strong>Change…</strong> to choose another location.</li>
+        <li>Open the document and click <strong>Watch for saves (archive only)</strong> or <strong>Watch for saves</strong> as appropriate. Check the watching status and the records location.</li>
+        <li>Save your work in Word at useful milestones. Add tags such as <code>#check-source</code> or reference links to comments and replies you want to find later.</li>
+        <li>Check the time and archived version in the status message after saving. A document opened from a URL can take a few minutes to update because the app polls Microsoft Graph.</li>
+        <li>Use <strong>Comments</strong> to review the archived version count, comments, and their status. Open the records folder to inspect the files. Click <strong>Stop watching</strong> when you finish.</li>
+      </ol>
+      <h3>Read comments from an earlier draft</h3>
+      <ol>
+        <li>Open the same document and switch to <strong>Comments</strong>. The archive can be read after monitoring stops.</li>
+        <li>Filter by a recorded tag if available, then click <strong>Show saved version</strong> for the comment.</li>
+        <li>Check the version number, archive time, original passage, and replies. If the position cannot be verified, look for the recorded quotation. The record can also show that a comment went missing, was resolved, or reappeared.</li>
+      </ol>
+      <p class="note">If there is a gap in monitoring, the next session archives the changes it finds as one version. To capture text you plan to remove, save it in Word before deleting it.</p>
+    </section>
+
+    <section id="compare">
+      <h2>Compare drafts</h2>
+      <p class="note">This chapter uses the v0.5.0 prerelease and labels procedures added in the development build. For the regular release, see <a href="#v030">comparing drafts in v0.3.0</a>.</p>
+      <p>Prepare an early, intermediate, and final draft, such as three stages of a thesis. Use them to see which passages were rewritten and which feedback persisted. <a href="#prepare-folder">Prepare a folder of saved drafts</a></p>
+      <h3>Load saved versions</h3>
+      <ol>
+        <li>Open <strong>Saved versions</strong>. Click <strong>Choose DOCX files</strong> and select at least two versions of the same document. If you use <strong>Choose folders</strong>, include only drafts you want to compare, including any in subfolders.</li>
+        <li>When dropping a single folder in the development build, choose <strong>Compare versions of one document</strong>. In v0.5.0, open the <strong>Saved versions</strong> tab before dropping the folder. <a href="#folder-drop">Options when dropping a folder</a></li>
+        <li>To load drafts captured while watching, open the original and choose <strong>Use the open document’s saved record</strong>. Check the archived versions and click <strong>Compare</strong>.</li>
+        <li>When <strong>Review changes and comments</strong> opens, check filenames, dates, and text counts under <strong>Versions in scope</strong>. Toggle a row or its checkbox to include a version. Use the checkbox in the header to select or clear all versions. Click a heading to sort the table, or drag a column boundary to resize it.</li>
+      </ol>
+      <h3 id="compare-order">Set the order and comparison interval</h3>
+      <ol>
+        <li>If the review opens automatically, close it. On <strong>Saved versions</strong>, use <kbd>↑</kbd> and <kbd>↓</kbd> to put the drafts in order and click <strong>Compare</strong>. Use <strong>Compare versions</strong> to select a consecutive pair and <strong>Track by</strong> to switch between paragraph and sentence.</li>
+        <li><strong>Keep the confirmed order in the development build.</strong> After clicking Compare on local files, <strong>Use the confirmed draft order in review and export</strong> is on. Open <strong>Review changes and comments</strong> again and verify the <strong>Draft order</strong> column. History searched from this review, the target of new Word comments, and the saved HTML all follow that order.</li>
+        <li><strong>Use dates or inferred branches.</strong> In the development build, the review uses file dates before you confirm an order, or when you clear the confirmed-order checkbox and reopen the review. The v0.5.0 review and export also use date order. Its <strong>Saved versions</strong> tab and the history search opened from that tab use the order you confirm. Sorting the table changes the list display. Check the <strong>Before</strong> and <strong>After</strong> filenames in <strong>Change details</strong> to verify the actual direction.</li>
+      </ol>
+      <p>To examine a branch, use date order in the review, select a point on the saved-version timeline, and read the matching evidence. Solid lines show inferred relationships. Dashed lines show uncertain candidates. Use <strong>Path to compare</strong>, then <strong>Interval</strong> or a button on the line to choose two consecutive versions. Select <strong>All versions in scope (by date)</strong> to return to the full comparison. If changing the included versions invalidates the path, choose it again.</p>
+      <h3 id="compare-tables">Compare table cells (development build)</h3>
+      <ol>
+        <li>Load at least two drafts, click <strong>Compare</strong>, and select a pair. If either draft contains a table, <strong>Compare table cells</strong> appears and is on.</li>
+        <li>Read the table number, row, and column in the <strong>Cell</strong> column. Compare the <strong>Before</strong> and <strong>After</strong> values. A cleared cell is shown as <strong>(Empty)</strong>. Clear the checkbox to focus on the body text.</li>
+        <li>If rows or columns were added, cells were merged, or the app could not establish a match, check both drafts in Word. Cell differences are shown on the <strong>Saved versions</strong> tab.</li>
+      </ol>
+      <h3>Read changes and their comments</h3>
+      <ol>
+        <li>In <strong>Change list</strong>, choose a rewrite, addition, removal, split, merge, or comments-only entry. The original passages appear side by side, with character counts for green additions and red deletions. For uncertain matches, copies, or reappearances, read the adjacent passages and the matching evidence.</li>
+        <li>Use <strong>Search and filters</strong> to find text, comments, or replies, and narrow by change type or comment tag. <strong>Filter by date</strong> uses the date of the version in which a change was observed. Check the matched and total counts.</li>
+        <li>Open the Word comment bubble beside <strong>Text range</strong> in <strong>Change details</strong>. Use <strong>My Word author name</strong> to distinguish your comments. Open a thread or go to the original passage to check the saved text or replies. If the position is uncertain, use <strong>Word comments by version</strong> to read the source version.</li>
+        <li>In <strong>Versions in scope</strong>, click the chart thumbnail for one version or its filename to open its flow. Use the return button or <strong>×</strong> to go back to the review. Choose <strong>Open original file</strong> to view the document. An archived version opens as a read-only copy.</li>
+      </ol>
+      <figure>
+        <img src="../../images/html-export/en-review.png" width="2304" height="1872" loading="lazy" alt="The review shows versions in scope above a filtered change list and the selected change details.">
+        <figcaption>Review changes and comments in a development build. Versions in scope, the change list, and the selected change appear in that order.</figcaption>
+      </figure>
+      <p class="note">The comparison shows differences between the drafts the app could read. File dates and archive times identify versions. To find the time of an individual edit, look for that edit in the Word Track Changes records.</p>
+    </section>
+
+    <section id="history">
+      <h2>Find past changes and comments</h2>
+      <p class="note"><strong>Search saved history</strong> is available in the v0.5.0 prerelease. <a href="#versions">Instructions by version</a></p>
+      <p>Look up a comment deleted from the final draft or an edit that only appears in an earlier saved version.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">What to find</th><th scope="col">Where to search</th><th scope="col">What the date means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Changes found by comparing text</th><td><strong>Search and filters</strong> in <strong>Change list</strong> checks the before and after passages, related comments, and replies.</td><td>Date of the saved version in which the change was observed.</td></tr>
+            <tr><th scope="row">Word edits, comments, and quotations in earlier drafts</th><td><strong>Search saved history</strong> checks recorded changes and comments in selected versions, even when the visible text is unchanged.</td><td>Choose the Word date, version date, archive date, or cloud retrieval date.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol>
+        <li>Load drafts that may still contain the comment or edit. Use local <code>.docx</code> files, documents archived while watching, or retrieved cloud versions. Include a later draft if you want to locate the equivalent passage in it.</li>
+        <li>Open <strong>Search saved history</strong> from <strong>Saved versions</strong> or <strong>Review changes and comments</strong>. When starting from the review, check the included versions and the comparison path or confirmed order.</li>
+        <li>Type a remembered phrase into <strong>Text or quotation</strong>. Under <strong>Kind</strong>, narrow to a comment, reply, insertion, deletion, move source, or move destination. Combine filters for author, tag, version, and state. Broaden the search by clearing a tag or kind if needed.</li>
+        <li>Under <strong>Filter by date</strong>, select a date basis and enter <strong>From</strong> and <strong>Through</strong>. Use <strong>Word date</strong> for the date a comment was posted and <strong>Version date</strong> for the source version's timestamp. <strong>Archived</strong> is when the app stored a watched version. <strong>Retrieved</strong> is when it imported a cloud version. A date filter omits entries with an unknown date on that basis.</li>
+        <li>Open a result to show its source. Read the version, date, passage, comments or replies, and any recorded quotation. Use <strong>Open source file</strong> if it is offered.</li>
+        <li>Use <strong>Find corresponding position in</strong> to choose a later draft. This and the <strong>No longer observed</strong> filter require a known order. For local files, arrange the versions, click <strong>Compare</strong>, and search from the same tab. From the review, choose an inferred branch or, in the development build, reopen the review in confirmed draft order. <a href="#compare-order">Set the draft order</a></li>
+        <li>Read the status, such as <strong>Corresponding range</strong>, <strong>Part of the original range</strong>, <strong>Related paragraph</strong>, or <strong>Multiple possible locations</strong>. If a draft is missing or unreadable, check the original source and each candidate passage.</li>
+      </ol>
+      <p><strong>Resolved</strong> is the status recorded in Word. <strong>No longer observed</strong> means the comment is missing from the next readable version. The result does not establish why it disappeared.</p>
+      <h3 id="search-empty">If the search returns no results</h3>
+      <ol>
+        <li>Wait for <strong>Reading versions…</strong> to disappear, then open <strong>Version</strong> and check that the drafts you want are in scope.</li>
+        <li>Check the totals for <strong>Change history read</strong> and <strong>Comment files read</strong>, and check the status of each version. If you see <strong>Changed since comparison</strong>, reload the drafts.</li>
+        <li>Clear the dates and the kind, author, tag, and state filters. Search for a short phrase you remember. When setting dates again, use the basis that fits the event, such as <strong>Word date</strong> for the date a comment was posted.</li>
+        <li>Position matching and the edit index cover body paragraphs and headings. Check the original Word file for table content or formatting edits.</li>
+      </ol>
+    </section>
+
+    <section id="cloud">
+      <h2>Open cloud documents and past versions</h2>
+      <h3>Open one document from OneDrive or SharePoint</h3>
+      <ol>
+        <li>Open the <code>.docx</code> in the browser in OneDrive, SharePoint, or Word. Use <strong>Share</strong> and <strong>Copy link</strong> to copy a file link that your account can open.</li>
+        <li>Paste it into <strong>Open from URL…</strong> in the desktop app and click <strong>Open</strong>. On the first use, sign in to Microsoft in your default browser. Return to the app and wait for the document to load.</li>
+        <li>Check the filename when the chart appears. The next time, reopen the document from the recent list under <strong>Open from URL…</strong>. Check the current account under <strong>Microsoft account (OneDrive / SharePoint)</strong> in Settings when switching sources.</li>
+      </ol>
+      <h3>Retrieve versions kept by the service</h3>
+      <p class="note">Cloud version retrieval is available in the v0.5.0 prerelease. <a href="#versions">Instructions by version</a></p>
+      <ol>
+        <li>Open the cloud document, then go to <strong>Saved versions</strong> and choose <strong>Import cloud versions</strong>.</li>
+        <li>Check the IDs, dates, and sizes. Select intermediate versions along with the endpoints to follow the sequence of edits. Click <strong>Retrieve selected versions</strong>.</li>
+        <li>Check why any versions failed. If there was a temporary connection error, choose <strong>Retry selected versions</strong>. <strong>Compare retrieved versions</strong> opens the available versions for comparison and history search.</li>
+        <li><strong>Version date</strong> is the modification time provided by the service. <strong>Retrieved</strong> is when the app first imported it. The path shows a gap for unselected or failed versions. The original document you opened from its URL also appears across a gap until its place in the sequence is established.</li>
+      </ol>
+      <div class="note">
+        <p>Available versions depend on the service's versioning and retention settings. The app keeps imported copies locally for comparison and search. Cloud history in v0.5.0 was tested with a Microsoft Graph mock. If the app cannot retrieve a version, download it with an authorized account in Word or your browser and compare the local DOCX files. <a href="https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0">v0.5.0 release notes</a></p>
+      </div>
+      <h3>If the connection is unconfigured or access is denied</h3>
+      <ul>
+        <li>If it is unconfigured, open the Microsoft account section of Settings and find <strong>Application (client) ID</strong>. Enter the Microsoft Entra client ID provided by your organization, then save it. Ask your administrator if your organization requires an ID or consent. <a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/desktop-v0.5.0/desktop/DISTRIBUTION.md#opening-files-from-onedrive--sharepoint--onedrive-sharepoint-から開く">Microsoft integration setup</a></li>
+        <li>If access is denied, try the same URL in your browser. For a different account, sign out in Settings, then open the URL and sign in again. Check whether the URL points to a file or a folder and whether your account has access.</li>
+        <li>If the file cannot be found, use the URL from <strong>Share</strong> and <strong>Copy link</strong> in Word for the web instead of copying its address bar.</li>
+      </ul>
+    </section>
+
+    <section id="feedback">
+      <h2>Write feedback to a draft</h2>
+      <p class="note">Word comment writing is available in the v0.5.0 prerelease. <a href="#versions">Instructions by version</a></p>
+      <p>The app can write a Word comment to a selected change in the local <code>.docx</code> on the <strong>After</strong> side of the comparison. To try this on a copy, make the copy first and select it as a comparison input.</p>
+      <ol>
+        <li>Load the early and revised drafts as local files and open <strong>Review changes and comments</strong>. Save and close the revised draft if it is open in Word. Reload the versions if you saved it since starting the comparison. In the development build, confirm the draft order first if file dates differ from the actual order.</li>
+        <li>In <strong>Change list</strong>, choose a change with one identifiable passage in the after version. Open the comment bubble in <strong>Change details</strong> and select <strong>Add a Word comment</strong>.</li>
+        <li>Verify the target filename and paragraph. Fill in <strong>Author name in Word</strong> and <strong>Comment</strong>, then click <strong>Add to Word</strong>. You can add a tag such as <code>#review</code> to find it later.</li>
+        <li>Check the confirmation and the updated comment list. Open the DOCX in Word to verify that the comment is on the intended paragraph.</li>
+      </ol>
+      <ul>
+        <li>Open archived or URL-based versions to read comments. If writing is unavailable, check the selected passage, the local file, whether Word has it open, and whether comment writing is enabled in Settings. That option takes effect at the next launch. The v0.5.0 release notes list Word comment writing in Windows as pending hands-on verification.</li>
+        <li>If saving fails, the draft stays in the form. Check whether the target changed since comparison, is read-only, or is open in Word or another app. If you need to reload it, copy the draft comment first.</li>
+        <li>The app keeps a backup ending in <code>.backup-TIMESTAMP.docx</code> in the same folder. To restore it, close Word, save the current file under another name, then copy the backup to the original filename.</li>
+      </ul>
+    </section>
+
+    <section id="export">
+      <h2>Share figures and comparisons</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Format</th><th scope="col">When to use it</th><th scope="col">What it includes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SVG</th><td>Zoom in on a figure or view it in a browser.</td><td>A chart or flow figure.</td></tr>
+            <tr><th scope="row">PNG</th><td>Insert an image into a slide or a document.</td><td>A chart or flow as a raster image.</td></tr>
+            <tr><th scope="row">Comparison HTML</th><td>Share selected changes and related comments with an instructor or collaborator.</td><td>Relevant draft versions and text excerpts, comments, replies, tags, or reference links, according to your selection.</td></tr>
+            <tr><th scope="row">Batch index</th><td>Browse figures for a folder of manuscripts.</td><td>Open each SVG from <code>index.html</code> or import <code>summary.csv</code> into a spreadsheet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Save the current figure</h3>
+      <ol>
+        <li>Open <strong>Chart</strong> or <strong>Flow</strong> and set the period or time step to produce the figure you want.</li>
+        <li>Choose <strong>Save SVG</strong> or <strong>Save PNG</strong> and select a destination. If <strong>Open the SVG in the browser after saving</strong> is checked, the SVG opens in your default browser.</li>
+        <li>Open the saved file to check the figure. The export excludes interface elements such as the minimap and the selected-page outline. Use comparison HTML to share Word comments.</li>
+      </ol>
+      <h3 id="export-content">Export selected changes and comments to one HTML file</h3>
+      <p class="note">These steps use the v0.5.0 prerelease and label the options added in the development build. For the regular release, see <a href="#v030">exporting in v0.3.0</a>.</p>
+      <ol>
+        <li>Open <strong>Review changes and comments</strong>. Select the versions and, if needed, the branch and interval. Check the <strong>Before</strong> and <strong>After</strong> filenames for each change you want to share. <a href="#compare-order">Set the draft order</a></li>
+        <li>In <strong>Change list</strong>, check <strong>Export</strong> on the changes you want to include. Changing the search or date filters keeps the selections. Review them before previewing.</li>
+        <li>Under <strong>Text range</strong> in <strong>Change details</strong>, choose <strong>Maximum text range to export</strong>. The options are about 20, 80, 200 (default), or 400 characters, or a full page. The full page includes body text and headings. The app may estimate the page or use surrounding text when page boundaries are unavailable.</li>
+        <li><strong>Choose what to share in the development build.</strong> <strong>Customize shared content</strong> and its four options are checked initially. Clear any of <strong>Headings and surrounding text</strong>, <strong>Word comments, replies, and tags</strong>, <strong>Deleted comment threads</strong>, or <strong>Comment reference URLs</strong>. Clearing Word comments also excludes deleted threads and reference URLs. Clearing Customize shared content returns to the standard report contents.</li>
+        <li>Open <strong>HTML preview</strong> and check the version and change counts, remaining text, and comments. Move the <strong>Text range</strong> slider all the way right to see the longest excerpt the report contains. Choose <strong>Review and comments</strong> to revise the selection.</li>
+        <li>Click <strong>Save HTML…</strong> and choose a filename and destination. Open the file in a browser to verify what it contains. The HTML works offline on its own. Opening a reference link requires access to its destination.</li>
+      </ol>
+      <figure>
+        <img src="../../images/html-export/en-preview.png" width="2304" height="1872" loading="lazy" alt="The HTML preview shows counts for selected versions and changes and has a Save HTML button at the upper right.">
+        <figcaption>HTML preview in a development build. Check the version and change counts before saving.</figcaption>
+      </figure>
+      <p class="caution">Before sharing, check surrounding text, author names, replies, tags, links, and deleted threads that were still present in earlier drafts. To narrow what recipients can read, adjust selected rows, the maximum text range, or the development build's sharing options, then save again.</p>
+    </section>
+
+    <section id="batch">
+      <h2>Review submissions in batch</h2>
+      <p>Create a chart and flow for each submission. Use the batch index to check which files processed successfully. Identify the folder structure before choosing the folder to analyze.</p>
+      <h3 id="folder-drop">Process a local folder</h3>
+      <p><strong>Development build.</strong> Drop one folder into the app. In <strong>How do you want to use this folder?</strong>, choose <strong>Compare versions of one document</strong> for drafts of the same manuscript. For individual submissions, choose <strong>Analyze separate documents in batch</strong> and check the output details below. Choose <strong>Cancel</strong> to close without processing.</p>
+      <p>To return to tab-based behavior, turn off <strong>Ask how to handle a single dropped folder</strong> in Settings.</p>
+      <ol>
+        <li>In v0.5.0, or with the drop prompt turned off, drop the folder on <strong>Chart</strong> or another tab outside <strong>Saved versions</strong>. Dropping it on <strong>Saved versions</strong> loads its files for comparison.</li>
+        <li>Verify the <code>.docx</code> count, including files in subfolders, and the output locations. The app saves SVG files next to their DOCX and creates an index in the root folder. Copy any existing outputs you want to keep before proceeding because matching filenames are overwritten.</li>
+        <li>Start processing. In the completion dialog, check the success and failure counts and open the output folder.</li>
+      </ol>
+      <h3>Process a SharePoint folder, such as Teams submissions</h3>
+      <ol>
+        <li>In SharePoint, open the <strong>folder</strong> containing the submitted <code>.docx</code> files. Use <strong>Share</strong> and <strong>Copy link</strong> to get its URL.</li>
+        <li>Paste the link into <strong>Open from URL…</strong>. If asked, sign in with an account that can read the folder.</li>
+        <li>Choose a local output folder. Recreate the source folders or put everything into one folder with the source paths in the filenames. Matching output filenames are overwritten.</li>
+        <li>Check the number of files and the destination, then start processing and open the destination from the completion dialog.</li>
+      </ol>
+      <h3>Read the batch index</h3>
+      <ol>
+        <li>Open <code>index.html</code> from the output root. Check each document's status and open its chart or flow. If <strong>Open the SVG in the browser after saving</strong> is enabled, the app opens the index when the batch finishes.</li>
+        <li>Open <code>summary.csv</code> in a spreadsheet to sort or filter the results. Review the status and notes for failed files, and open individual documents if needed.</li>
+        <li>Standard figure filenames end in <code>.svg</code> or <code>-flow.svg</code>. If a filename includes <code>-tampered</code>, read the figure warning or the document's history information to see which anomaly was detected.</li>
+      </ol>
+      <p class="note">The app can process up to 2,000 documents in a batch. If you cancel, check the files already created. When sharing <code>index.html</code>, keep the folder structure and its linked SVGs together.</p>
+    </section>
+
+    <section id="template">
+      <h2>Distribute a Track Changes template</h2>
+      <h3>Make a copy with Track Changes turned on and locked</h3>
+      <ol>
+        <li>Open the source <code>.docx</code> and select <strong>Lock template</strong>. A document without any tracked edits can serve as the source.</li>
+        <li>If unlocking should require a password, enter it in <strong>Password to unlock</strong> and <strong>Password again</strong>. Leave both blank to let anyone unlock the copy in Word.</li>
+        <li>Choose <strong>Choose where to save…</strong> and save the distribution copy under a separate name. The default filename ends in <code>-locked.docx</code>.</li>
+        <li>Open the copy in Word. In <strong>Review</strong>, check that <strong>Track Changes</strong> is on and that turning it off and accepting or rejecting changes are locked. Distribute that copy.</li>
+      </ol>
+      <p>If the source was already locked, the copy gets a new lock and password. The copy also keeps author and timestamp data for future edits by disabling the setting that removes personal information on save.</p>
+      <h3 id="keep-dates">Keep timestamps for future edits</h3>
+      <ol>
+        <li>When you open a local document with settings that remove edit dates, the app offers to fix them. Close the document in Word first.</li>
+        <li>Click <strong>Fix the settings (keeps a backup)</strong>. The app reloads the updated document and shows the backup location.</li>
+        <li>Reopen it in Word, turn on Track Changes, make a short edit, and save. Reopen it in the app and verify that the new edit has a timestamp. To look for dates removed from older edits, inspect a saved copy from that time.</li>
+      </ol>
+      <p class="note">Change the settings for documents opened from a URL in Word. You can also download the DOCX and check its local copy in the app.</p>
+    </section>
+
+    <section id="settings">
+      <h2>Manage settings and records</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">What to do</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Language</th><td>Choose <strong>English</strong>, <strong lang="ja">日本語</strong>, or <strong>System</strong>. The app redraws the current figures in the chosen language.</td></tr>
+            <tr><th scope="row">Highlight rules</th><td>Use <strong>Choose rules file…</strong> to load a YAML file. Check the filename in Settings and the classifications in Highlights. If loading fails, read the error or click <strong>Use the default</strong>. <a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/desktop-v0.5.0/examples/rules.example.yml">Example rules file</a></td></tr>
+            <tr><th scope="row">Document monitoring</th><td>Find the archive under <strong>Records are kept in</strong>. Before copying records to a different drive, stop watching and copy each document's entire folder. Keep its DOCX versions, <code>snapshots.json</code>, <code>comments.jsonl</code>, <code>watch.json</code>, and any PDFs together. <a href="#watch-mode">Choose a local monitoring mode</a></td></tr>
+            <tr><th scope="row">Saved versions and history</th><td>Enable <strong>Compare saved versions</strong> to show the tab. History search requires indexing Word changes and enabling <strong>Search saved history</strong>. This is also where you check position matching, cloud history, and Word comment writing. Restart the app for options marked to take effect on the next launch.</td></tr>
+            <tr><th scope="row">Branch timeline</th><td>Turn off the setting for comparing inferred branch paths to use the full sequence of versions in date order. In the development build, review also offers <a href="#compare-order">the confirmed draft order</a>.</td></tr>
+            <tr><th scope="row">Microsoft account</th><td>Check the signed-in account and sign out when switching accounts. Enter a client ID supplied by your organization under <strong>Application (client) ID</strong>.</td></tr>
+            <tr><th scope="row">Updates</th><td>Use the startup option for checking GitHub Releases. The v0.5.0 defaults enable it for new settings and respect an existing explicit opt-out. Updates are verified and applied when the app exits. Get the v0.5.0 prerelease itself through a manual download.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Use bundled extensions</h3>
+      <ol>
+        <li>In <strong>Settings</strong> under <strong>Extensions</strong>, turn on <strong>Enabled</strong> for the extension you want. Review its text access or destinations before enabling those permissions.</li>
+        <li>If an extension asks to send data, review the destination and JSON payload. Choose whether to send it. The extension's sending history records denied and blocked attempts too.</li>
+      </ol>
+      <p class="note">The app analyzes documents locally. It connects to the network to open cloud documents and versions, convert cloud documents to PDFs, check for updates, or send data through an extension you authorized.</p>
+    </section>
+
+    <section id="trouble">
+      <h2>Troubleshoot</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Symptom</th><th scope="col">What to check</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">The file will not open</th><td>Check that it is a <code>.docx</code> that opens in Word. Download a synced file to the computer before opening it.</td></tr>
+            <tr><th scope="row">The file opens but the figure shows no changes</th><td>Check the markup in Word's <strong>Review</strong> tab. Find a draft with the changes still present or compare saved files. If you filtered Flow by date, clear its start and end.</td></tr>
+            <tr><th scope="row">Timestamps are missing</th><td>Check Track Changes and the Word setting that removes personal information on save. If the app offers a fix, follow <a href="#keep-dates">the steps for retaining dates</a>.</td></tr>
+            <tr><th scope="row">The Saved versions tab is missing</th><td>Enable <strong>Compare saved versions</strong> in Settings. Check the installed version under <strong>About</strong>.</td></tr>
+            <tr><th scope="row">Past comments are missing</th><td>Check the archived record in <strong>Comments</strong> and the versions selected in <strong>Search saved history</strong>. <a href="#search-empty">What to check when the search returns no results</a></td></tr>
+            <tr><th scope="row">Cloud versions cannot be retrieved</th><td>Check the account, whether the link points to a file or folder, access permissions, and the application ID. If no versions are listed, check versioning and retention on the service. <a href="#cloud">Cloud access steps</a></td></tr>
+            <tr><th scope="row">A saved page will not open</th><td>Check that the version exists and that saved pages are on. Check that LibreOffice is detected for local conversion. Reopen the DOCX if the app says it has changed. <a href="#pages">Saved pages procedure</a></td></tr>
+            <tr><th scope="row">Expected content is missing from the HTML</th><td>Return to <strong>Review and comments</strong> and check the versions, path, interval, and <strong>Export</strong> selections. For more surrounding text, check the maximum text range. In the development build also check the sharing options. Verify the result in the preview. <a href="#export-content">HTML export procedure</a></td></tr>
+            <tr><th scope="row">The app shows a history warning</th><td>Read <strong>About this document's history (informational)</strong>. Local records may have gaps or changes. Check the original drafts or the author's records for additional evidence.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="versions">
+      <h2>Instructions by version</h2>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col">Version</th><th scope="col">How the steps differ</th></tr></thead>
+          <tbody>
+            <tr id="development-features"><th scope="row">Development build after v0.5.0</th><td>Five features are on by default. <a href="#folder-drop">Choose how to handle a dropped folder</a>, <a href="#compare-order">keep the confirmed draft order in review and export</a>, <a href="#compare-tables">compare table cells</a>, <a href="#export-content">choose what to include in HTML</a>, and <a href="#watch-mode">watch local files in archive-only mode</a>. Saved settings take precedence. <a href="https://github.com/kubohiroya/docx-revision-analyzer/pull/127">Implementation details</a></td></tr>
+            <tr><th scope="row">v0.5.0 prerelease</th><td>The baseline for this manual. It supports comparing saved versions, searching across versions, retrieving cloud history, and adding Word comments from a comparison. Download the prerelease manually.</td></tr>
+            <tr><th scope="row">v0.4.1 and later v0.4 prereleases</th><td>The review has a versions table, figures for each draft, an inferred branch timeline, a search box, and a date range filter. Cross-version history search and cloud imports are covered in the v0.5.0 procedures.</td></tr>
+            <tr><th scope="row">v0.4.0 prerelease</th><td>Enable saved-version comparison in Settings. Open <strong>Review changes and comments</strong> and select two versions under <strong>Versions to compare</strong>. Check <strong>Export</strong> on the changes to share, open <strong>HTML preview</strong>, and choose <strong>Save HTML…</strong>.</td></tr>
+            <tr id="v030"><th scope="row">v0.3.0 regular release</th><td>Enable <strong>Compare saved versions</strong> in Settings. Load two or more drafts in <strong>Saved versions</strong>, arrange them oldest first with <kbd>↑</kbd> and <kbd>↓</kbd>, and click <strong>Compare</strong>. To share the results, choose <strong>Export HTML</strong>. Select the versions, changes, and report contents, preview the reader's view, then save the HTML file.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>References</h3>
+      <ul class="sources">
+        <li><a href="https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0">v0.5.0 prerelease notes</a></li>
+        <li><a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/main/docs/installation.md#desktop-app">Installation guide</a></li>
+        <li><a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/main/docs/usage.md#desktop-app-preview">Usage guide and export steps by version</a></li>
+      </ul>
+      <p class="back"><a href="#top">Back to top</a></p>
+    </section>
+  </main>
+</div>
+</div>
+<footer>
+  <div class="wrap">Docx Revision Analyzer · <a href="../../">Documentation</a> · <a href="https://github.com/kubohiroya/docx-revision-analyzer/blob/main/README.md">README</a></div>
+</footer>
+</body>
+</html>

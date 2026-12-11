@@ -136,7 +136,7 @@ Download the desktop app using the installers below. The regular release and the
 | [v0.5.0 (manual prerelease download)](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
 
 Download v0.5.0 manually to search Word changes and comments across saved versions and open the passages they refer to.
-The [usage guide](usage.md#desktop-app-preview) covers past-version import from OneDrive / SharePoint and saved-version comparison.
+The [desktop user manual](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/) covers first launch, Word file preparation, saved-version comparison, and HTML sharing. The [usage guide](usage.md#desktop-app-preview) also covers past-version import from OneDrive / SharePoint.
 
 To run from source, see [desktop/README.md](../desktop/README.md). For packaging instructions, see [desktop/DISTRIBUTION.md](../desktop/DISTRIBUTION.md).
 
