@@ -855,6 +855,27 @@ table.comments td.receipt {
 .lineage-passage {
   white-space: pre-wrap;
 }
+.lineage-table-results:not(:empty) {
+  max-height: 24rem;
+  overflow: auto;
+  margin: 0.5rem 0 1rem;
+}
+.lineage-table-results table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.lineage-table-results th,
+.lineage-table-results td {
+  padding: 0.4rem 0.6rem;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.lineage-table-results thead th:first-child {
+  width: 28%;
+}
 .lineage-timeline {
   padding-inline-start: 1.2rem;
 }
