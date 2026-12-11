@@ -210,10 +210,11 @@ function applyLang(): void {
   setText("drop-here", S.dropHere);
   setText("open2", S.open);
   setText("drop-hint", S.dropHint);
-  setText("batch-hint", S.batchDropHint);
   setText("purpose", S.purpose);
   setText("s-lang", S.settingsLang);
   setText("o-lang-system", S.langSystem);
+  setText("s-open-files", S.settingsOpenFiles);
+  setText("l-ask-folder-drop-purpose", S.askFolderDropPurpose);
   setText("s-rules", S.settingsRules);
   setText("rules-choose", S.chooseRules);
   setText("rules-clear", S.clearRules);
@@ -1119,9 +1120,27 @@ async function runSafely(fn: () => Promise<void>): Promise<void> {
 }
 
 /** ファイルなら開き、フォルダならその下の .docx の SVG を一括で作る */
-async function openPath(p: string): Promise<void> {
-  if ((await window.app.inspectPath(p)) === "directory") await batchLocalFolder(p, batchCtx);
+async function openPath(p: string, isDirectory?: boolean): Promise<void> {
+  if (isDirectory ?? ((await window.app.inspectPath(p)) === "directory")) await batchLocalFolder(p, batchCtx);
   else await openFile(await window.app.readDocx(p));
+}
+
+async function openDroppedFolder(path: string): Promise<void> {
+  const purpose = await modal<"compare" | "batch" | undefined>((root, close) => {
+    header(root, S.folderPurposeTitle, path);
+    const buttons = el("div", undefined, "buttons");
+    const cancel = el("button", S.cancel);
+    cancel.autofocus = true;
+    cancel.onclick = () => close(undefined);
+    const compare = el("button", S.folderPurposeCompare);
+    compare.onclick = () => close("compare");
+    const batch = el("button", S.folderPurposeBatch);
+    batch.onclick = () => close("batch");
+    buttons.append(cancel, compare, batch);
+    root.append(buttons);
+  }, undefined);
+  if (purpose === "compare") await openVersionPaths([path]);
+  else if (purpose === "batch") await batchLocalFolder(path, batchCtx);
 }
 
 async function openVersionPaths(paths: string[]): Promise<void> {
@@ -1377,6 +1396,8 @@ async function loadRules(): Promise<void> {
 function renderSettings(): void {
   if (!settings) return;
   $<HTMLSelectElement>("lang").value = settings.lang ?? "";
+  $<HTMLInputElement>("ask-folder-drop-purpose").checked = settings.askFolderDropPurpose === true;
+  setText("batch-hint", settings.askFolderDropPurpose === true ? S.folderPurposeDropHint : S.batchDropHint);
   setText("rules-current", settings.rulesPath ?? S.rulesDefault(settings.analysis.bulkChars));
   $("rules-error").hidden = !rulesError;
   setText("rules-error", rulesError ? S.rulesError(rulesError) : "");
@@ -1589,6 +1610,13 @@ async function main(): Promise<void> {
     setText("about-version", S.version(await window.app.version()));
     if (file) await runSafely(analyze);
   });
+  $("ask-folder-drop-purpose").addEventListener("change", () => {
+    void runSafely(async () => {
+      settings.askFolderDropPurpose = $<HTMLInputElement>("ask-folder-drop-purpose").checked;
+      renderSettings();
+      await persist();
+    });
+  });
   $("updates").addEventListener("change", () => {
     settings.checkForUpdates = $<HTMLInputElement>("updates").checked;
     void persist();
@@ -1648,9 +1676,14 @@ async function main(): Promise<void> {
     document.body.classList.remove("dragover");
     const paths = Array.from(e.dataTransfer?.files ?? [], file => window.app.pathForFile(file)).filter(Boolean);
     if (!paths.length) return;
+    const compareVersions = paths.length > 1 || tab === "lineage";
     void runSafely(async () => {
-      if (paths.length > 1 || tab === "lineage") await openVersionPaths(paths);
-      else await openPath(paths[0]);
+      const isDirectory = paths.length === 1 && settings.askFolderDropPurpose === true
+        ? (await window.app.inspectPath(paths[0])) === "directory"
+        : undefined;
+      if (isDirectory) await openDroppedFolder(paths[0]);
+      else if (compareVersions) await openVersionPaths(paths);
+      else await openPath(paths[0], isDirectory);
     });
   });
   window.app.onOpenPath((p) => void runSafely(async () => openPath(p)));
