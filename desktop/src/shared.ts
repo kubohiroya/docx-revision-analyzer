@@ -27,6 +27,8 @@ export type AppLang = "en" | "ja";
 export interface AppSettings {
   /** 表示言語。undefined なら OS の言語 */
   lang?: AppLang;
+  /** Ask how to handle a single folder dropped into the app. */
+  askFolderDropPurpose?: boolean;
   /** 判定ルールのファイル。undefined なら --bulk-chars 相当の既定ルール */
   rulesPath?: string;
   /**
@@ -129,6 +131,7 @@ export interface AnalysisSettings {
 export const DEFAULT_SETTINGS: AppSettings = {
   extensions: {},
   analysis: { gapThresholdHours: 1, bulkChars: 150, bucket: "auto", chartSplit: true },
+  askFolderDropPurpose: false,
   lineagePreview: true,
   revisionHistoryIndexPreview: true,
   historicalSearchPreview: true,
