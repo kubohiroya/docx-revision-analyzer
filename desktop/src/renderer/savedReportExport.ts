@@ -15,6 +15,12 @@ const LABELS = {
     saving: "Saving…", saved: "HTML saved", failed: "Could not prepare the report", saveFailed: "Could not save the report",
     openFailed: "Could not open the original file", exportCount: (versions: number, changes: number) => `Export · ${versions} versions / ${changes} changes`,
     previewHint: "This is what will be saved. Open Text range to inspect the full exported excerpt.",
+    previewWithoutText: "This is what will be saved.",
+    customize: "Customize shared content", sharedContent: "Include in the HTML report",
+    includeText: "Headings and surrounding text",
+    includeComments: "Word comments, replies, and tags",
+    includeDeleted: "Deleted comment threads",
+    includeLinks: "Comment reference URLs",
     commentSaved: (backup: string) => `Word comment saved. Copy from before writing: ${backup}`,
     path: "Path to compare", allPaths: "All versions in scope (by date)",
     interval: "Interval", allIntervals: "Entire path",
@@ -26,6 +32,12 @@ const LABELS = {
     saving: "保存しています…", saved: "HTMLを保存しました", failed: "レポートの準備に失敗しました", saveFailed: "レポートの保存に失敗しました",
     openFailed: "元のファイルを開けませんでした", exportCount: (versions: number, changes: number) => `書き出す内容 · ${versions}版 / ${changes}箇所`,
     previewHint: "保存する内容のプレビューです。「表示範囲」を開くと、収録する原文の全範囲を確認できます。",
+    previewWithoutText: "保存する内容のプレビューです。",
+    customize: "共有内容を調整する", sharedContent: "HTMLレポートに含める情報",
+    includeText: "見出しと前後の原文",
+    includeComments: "Wordコメント・返信・タグ",
+    includeDeleted: "削除済みのコメントスレッド",
+    includeLinks: "コメントの参照URL",
     commentSaved: (backup: string) => `Wordコメントを追記しました。追記前のバックアップ: ${backup}`,
     path: "比較する経路", allPaths: "対象とする版すべて（時刻順）",
     interval: "比較する区間", allIntervals: "経路全体",
@@ -149,6 +161,25 @@ export async function showSavedReportExport(
     };
     const reviewButton = action(s.back, () => { if (preview && !saving) showReview(); });
     const previewButton = action(s.preview, showPreview);
+    const checkbox = (label: string, checked: boolean) => {
+      const input = el("input");
+      input.type = "checkbox";
+      input.checked = checked;
+      const field = el("label", undefined, "check-row");
+      field.append(input, label);
+      return { input, field };
+    };
+    const disclosure = el("div", undefined, "report-export-disclosure");
+    const customize = checkbox(s.customize, false);
+    const options = el("fieldset");
+    const includeText = checkbox(s.includeText, true);
+    const includeComments = checkbox(s.includeComments, true);
+    const includeDeleted = checkbox(s.includeDeleted, true);
+    const includeLinks = checkbox(s.includeLinks, true);
+    options.append(el("legend", s.sharedContent), includeText.field, includeComments.field, includeDeleted.field, includeLinks.field);
+    disclosure.append(customize.field, options);
+    customize.input.onchange = () => updateMode();
+    includeComments.input.onchange = () => updateMode();
     let historyScope: SavedLineageVersion[] = [];
     let historyState: HistorySearchState = {};
     const history = action(historySearchLabel(lang, features?.search), () => {
@@ -202,7 +233,7 @@ export async function showSavedReportExport(
     };
     actions.append(el("h2", s.review), reviewButton, previewButton, save, closeButton(() => close()));
     if (features?.search || features?.anchors) actions.insertBefore(history, previewButton);
-    wrapper.append(actions, count, pathBox, hint, status, content);
+    wrapper.append(actions, count, disclosure, pathBox, hint, status, content);
     dialog.append(wrapper);
 
     function showFigures(trigger: HTMLButtonElement, index: number, kind: FigureKind): void {
@@ -307,9 +338,12 @@ export async function showSavedReportExport(
           for (const change of activeAnalysis().changes(before, after)) if (!selection.has(change.id)) excluded.add(change.id);
         }
       }
-      return { versions, initial: [versions[0], versions[versions.length - 1]], onlyPairs, excluded, includeText: true,
-        range: review ? REPORT_LIMITS.length - 1 : outputRange, includeComments: true,
-        includeDeleted: true, includeLinks: true, includeUnlocated: review, includeRelatedSources: true, review,
+      const adjust = !review && customize.input.checked;
+      const comments = !adjust || includeComments.input.checked;
+      return { versions, initial: [versions[0], versions[versions.length - 1]], onlyPairs, excluded,
+        includeText: !adjust || includeText.input.checked, range: review ? REPORT_LIMITS.length - 1 : outputRange, includeComments: comments,
+        includeDeleted: comments && (!adjust || includeDeleted.input.checked), includeLinks: comments && (!adjust || includeLinks.input.checked),
+        includeUnlocated: review, includeRelatedSources: true, review,
         observationTimeline: onlyPairs.length > 1 };
     }
 
@@ -328,11 +362,18 @@ export async function showSavedReportExport(
       if (branchTimelineEnabled) timeline.setDisabled(saving || writing);
       reviewButton.disabled = saving;
       save.hidden = hint.hidden = !preview;
+      hint.textContent = preview?.includeText === false ? s.previewWithoutText : s.previewHint;
       save.disabled = saving;
+      disclosure.hidden = Boolean(preview);
+      customize.input.disabled = options.disabled = saving || writing;
+      options.hidden = !customize.input.checked;
+      includeDeleted.input.disabled = includeLinks.input.disabled = !includeComments.input.checked;
       const selection = exportSelection();
       const countVersions = selection.size ? new Set([...selection.values()].flat()).size
         : activeInterval() ? 2 : pathIndices ? indices.length : endpoints(indices).length;
-      count.textContent = s.exportCount(countVersions, selection.size);
+      count.textContent = preview && customize.input.checked
+        ? s.exportCount(preview.drafts.length, preview.pairs.reduce((total, pair) => total + pair.changes.length, 0))
+        : s.exportCount(countVersions, selection.size);
     }
 
     function activeLabels(): readonly string[] {
@@ -461,7 +502,9 @@ export async function showSavedReportExport(
         const selection = exportSelection();
         const index = configuration.onlyPairs?.flatMap(([before, after]) => activeAnalysis().changes(before, after)
           .filter((change) => selection.has(change.id))).findIndex((change) => change.id === reviewState.selected) ?? -1;
-        renderSavedVersionReport(content, candidate, { openLink, initialChange: Math.max(0, index), state: {
+        // Filtering out comments can also remove rows, so the review's ordinal may no longer match.
+        const initialChange = configuration.includeComments && configuration.includeDeleted ? Math.max(0, index) : 0;
+        renderSavedVersionReport(content, candidate, { openLink, initialChange, state: {
           range: reviewState.range, commentsOpen: reviewState.commentsOpen,
           expanded: reviewState.expanded && [...reviewState.expanded],
           accordionHeights: reviewState.accordionHeights && [...reviewState.accordionHeights],

@@ -76,6 +76,12 @@ export function savedReportTitle(filenames: string[]): string {
 const threadContent = (thread: SavedVersionThread) => JSON.stringify(thread.detail.comments.map((c) =>
   [c.key, c.author, c.dateUtc ?? c.date, c.done, c.text, c.links]));
 
+function commentNoteRange(link: LineageLink, changed: VersionThreadOccurrence): LineageRange | undefined {
+  const range = changed.thread.ranges.find((mark) => [...link.from, ...link.to].some((target) =>
+    target.version === changed.version && target.paragraph === mark.paragraph && mark.start <= target.end && mark.end >= target.start));
+  return range && { ...range, version: changed.version };
+}
+
 function shiftRange(range: LineageRange, before: number, after: number): LineageRange {
   return { ...range, version: range.version === 0 ? before : after };
 }
@@ -236,16 +242,9 @@ export class SavedReportAnalysis {
       let noteRange: LineageRange | undefined;
       if (link.kind === "retained" && !link.reordered) {
         if (this.versions[before].commentsUnavailable || this.versions[after].commentsUnavailable) return [];
-        const old = this.adjacentComments.atRanges(link.from);
-        const current = this.adjacentComments.atRanges(link.to);
-        const oldContent = new Set(old.map((entry) => threadContent(entry.thread)));
-        const currentContent = new Set(current.map((entry) => threadContent(entry.thread)));
-        const changed = current.find((entry) => !oldContent.has(threadContent(entry.thread))) ??
-          old.find((entry) => !currentContent.has(threadContent(entry.thread)));
+        const changed = this.changedComment(link);
         if (!changed) return [];
-        const range = changed.thread.ranges.find((mark) => [...link.from, ...link.to].some((target) =>
-          target.version === changed.version && target.paragraph === mark.paragraph && mark.start <= target.end && mark.end >= target.start));
-        if (range) noteRange = { ...range, version: changed.version };
+        noteRange = commentNoteRange(link, changed);
         kind = "comment";
       }
       return [{ id: `${key}:${index}`, kind, link, comments: this.adjacentComments.forRelationship(link, this.level), noteRange }];
@@ -253,6 +252,15 @@ export class SavedReportAnalysis {
     const analyzed = { pair, changes };
     this.candidates.set(key, analyzed);
     return analyzed;
+  }
+
+  private changedComment(link: LineageLink, include: (entry: VersionThreadOccurrence) => boolean = () => true): VersionThreadOccurrence | undefined {
+    const old = this.adjacentComments.atRanges(link.from).filter(include);
+    const current = this.adjacentComments.atRanges(link.to).filter(include);
+    const oldContent = new Set(old.map((entry) => threadContent(entry.thread)));
+    const currentContent = new Set(current.map((entry) => threadContent(entry.thread)));
+    return current.find((entry) => !oldContent.has(threadContent(entry.thread))) ??
+      old.find((entry) => !currentContent.has(threadContent(entry.thread)));
   }
 
   private characterChanges(link: LineageLink): NonNullable<ReportChange["characterChanges"]> | null {
@@ -283,6 +291,9 @@ export class SavedReportAnalysis {
     const latest = [...selected].reverse().find((index) => !this.versions[index].unavailable && !this.versions[index].commentsUnavailable);
     const latestKeys = new Set(latest === undefined ? [] : this.versions[latest].threads.map((thread) => thread.key));
     const includeText = scope.includeText;
+    const canShareThread = ({ version, thread }: VersionThreadOccurrence) =>
+      (ids.has(version) || scope.includeRelatedSources === true) &&
+      (scope.includeDeleted || !this.adjacentComments.absentInLatest({ version, thread }));
 
     const passage = (range: LineageRange, candidate: SavedReportCandidate, side: "from" | "to"): ReportPassage => {
       const view: ReportPassage = { paragraph: range.paragraph + 1 };
@@ -330,7 +341,17 @@ export class SavedReportAnalysis {
 
     const pairs: ReportPair[] = (scope.onlyPairs ?? reportPairs(selected)).map(([before, after]) => {
       const { pair, changes } = this.analyze(before, after);
-      const included = changes.filter((candidate) => !scope.excluded.has(candidate.id)).map((candidate): ReportChange => {
+      const included = changes.flatMap((candidate): ReportChange[] => {
+        if (scope.excluded.has(candidate.id)) return [];
+        let excerptContext = candidate;
+        if (candidate.kind === "comment") {
+          if (!scope.includeComments) return [];
+          if (!scope.includeDeleted) {
+            const changed = this.changedComment(candidate.link, canShareThread);
+            if (!changed) return [];
+            excerptContext = { ...candidate, noteRange: commentNoteRange(candidate.link, changed) };
+          }
+        }
         const { link } = candidate;
         const within = new Set([before, after]);
         const omitPast = link.kind === "reappeared" && link.from.some((r) => !ids.has(r.version));
@@ -345,18 +366,15 @@ export class SavedReportAnalysis {
           reordered: Boolean(link.reordered), alignmentPartial: Boolean(link.alignmentPartial),
           evidence: link.evidence.filter((e) => !omitPast || e !== "past"),
           candidateCount: link.candidateCount,
-          before: link.from.filter((r) => within.has(r.version)).map((r) => passage(r, candidate, "from")),
-          after: link.to.filter((r) => r.version === after).map((r) => passage(r, candidate, "to")),
+          before: link.from.filter((r) => within.has(r.version)).map((r) => passage(r, excerptContext, "from")),
+          after: link.to.filter((r) => r.version === after).map((r) => passage(r, excerptContext, "to")),
           threads: [],
         };
         if (scope.includeComments) pairThreads.push({ change: item, occurrences: candidate.comments });
-        return item;
+        return [item];
       });
       return { before: ids.get(before)!, after: ids.get(after)!, gap: pair.recordingGap, unavailable: pair.unavailable, changes: included };
     });
-
-    const canShareThread = ({ version, thread }: VersionThreadOccurrence) =>
-      (ids.has(version) || scope.includeRelatedSources) && (scope.includeDeleted || !this.adjacentComments.absentInLatest({ version, thread }));
 
     const threadId = ({ version, thread }: VersionThreadOccurrence): number => {
       const existing = threadIds.get(thread);
