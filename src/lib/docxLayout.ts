@@ -278,6 +278,8 @@ export interface TableSpec {
   /** 既定のセルの余白 (twip) */
   cellMargin: { top: number; bottom: number; left: number; right: number };
   rows: TableRow[];
+  /** Grid revisions, omitted grid cells, or wrapped rows/cells make positional cell comparison unreliable. */
+  hasStructuralMarkup?: true;
 }
 
 /** 脚注・文末脚注の長さ */
@@ -1096,7 +1098,9 @@ interface BlockContext {
 }
 
 /** 本文ブロック (body, tc, sdtContent 等) を走査して、段落と表を container に集める */
-function walkBlocks(nodes: XmlNode[], tableId: number | undefined, ctx: BlockContext, container: BlockRef[]): XmlNode | undefined {
+function walkBlocks(
+  nodes: XmlNode[], tableId: number | undefined, ctx: BlockContext, container: BlockRef[], insideRevision = false,
+): XmlNode | undefined {
   let lastSectPr: XmlNode | undefined;
   for (const node of nodes) {
     const tag = tagOf(node);
@@ -1130,7 +1134,9 @@ function walkBlocks(nodes: XmlNode[], tableId: number | undefined, ctx: BlockCon
     } else if (tag === "tbl") {
       // 入れ子の表は、段落の tableId では外側の表の一部として扱う
       const unitId = tableId ?? ctx.tableCount++;
-      container.push({ kind: "table", table: parseTable(node, unitId, ctx) });
+      const table = parseTable(node, unitId, ctx);
+      if (insideRevision || ctx.state.moveFromName || ctx.state.moveToName) ctx.tables[table].hasStructuralMarkup = true;
+      container.push({ kind: "table", table });
     } else if (tag === "sectPr") {
       lastSectPr = node;
     } else if (tag === "ins" || tag === "del" || tag === "moveTo" || tag === "moveFrom") {
@@ -1140,10 +1146,10 @@ function walkBlocks(nodes: XmlNode[], tableId: number | undefined, ctx: BlockCon
         const ref = revRef(node, move, tag === "moveTo" ? ctx.state.moveToName : ctx.state.moveFromName);
         ctx.blockRevision = [...(previous ?? []), { kind: tag, ref, start: 0, end: 0, block: true }];
       }
-      walkBlocks(childrenOf(node, tag), tableId, ctx, container);
+      walkBlocks(childrenOf(node, tag), tableId, ctx, container, true);
       ctx.blockRevision = previous;
     } else if (["sdt", "sdtContent", "customXml"].includes(tag)) {
-      walkBlocks(childrenOf(node, tag), tableId, ctx, container);
+      walkBlocks(childrenOf(node, tag), tableId, ctx, container, insideRevision);
     }
   }
   return lastSectPr;
@@ -1197,7 +1203,10 @@ function parseTable(node: XmlNode, unitId: number, ctx: BlockContext): number {
   };
   const id = ctx.tables.length;
   ctx.tables.push(spec);
-  for (const tr of collectChildren(kids, "tr")) {
+  const rows = collectChildren(kids, "tr");
+  if (rows.length !== kids.filter((node) => tagOf(node) === "tr").length ||
+      (grid && findChild(childrenOf(grid, "tblGrid"), "tblGridChange"))) spec.hasStructuralMarkup = true;
+  for (const tr of rows) {
     const trKids = childrenOf(tr, "tr");
     const trPr = findChild(trKids, "trPr");
     const trPrKids = trPr ? childrenOf(trPr, "trPr") : [];
@@ -1216,7 +1225,10 @@ function parseTable(node: XmlNode, unitId: number, ctx: BlockContext): number {
       gridBefore: numAttr(gridBefore, "val") ?? 0,
       cells: [],
     };
-    for (const tc of collectChildren(trKids, "tc")) {
+    const cells = collectChildren(trKids, "tc");
+    if (cells.length !== trKids.filter((node) => tagOf(node) === "tc").length ||
+        numAttr(findChild(trPrKids, "gridAfter"), "val")) spec.hasStructuralMarkup = true;
+    for (const tc of cells) {
       const tcKids = childrenOf(tc, "tc");
       const tcPr = findChild(tcKids, "tcPr");
       const tcPrKids = tcPr ? childrenOf(tcPr, "tcPr") : [];
@@ -1231,6 +1243,10 @@ function parseTable(node: XmlNode, unitId: number, ctx: BlockContext): number {
         blocks: [],
       };
       walkBlocks(tcKids, unitId, ctx, cell.blocks);
+      if (cell.blocks.length !== tcKids.filter((node) => tagOf(node) === "p").length ||
+          ["hMerge", "cellIns", "cellDel", "cellMerge"].some((tag) => findChild(tcPrKids, tag))) {
+        spec.hasStructuralMarkup = true;
+      }
       row.cells.push(cell);
     }
     spec.rows.push(row);

@@ -150,7 +150,7 @@ async function readVersion(
 ): Promise<SavedLineageVersion> {
   const ranges = new Map<string, SavedParagraphRange[]>();
   const [version, revisionCount] = await Promise.all([
-    readSavedTextVersion(bytes, identity, ranges),
+    readSavedTextVersion(bytes, identity, ranges, undefined, { tableCells: true }),
     countRecordedRevisions(bytes).catch(() => undefined),
   ]);
   const original = !version.unavailable && (revisionCount || version.trackedChanges)
