@@ -3,6 +3,33 @@ import { inferVersionBranches, type VersionBranchEntry } from "../../src/lib/lin
 import { SavedReportAnalysis } from "./savedReport";
 import type { SavedLineageVersion } from "./shared";
 
+function timestamp(...values: (string | undefined)[]): number {
+  for (const value of values) {
+    const parsed = value ? Date.parse(value) : NaN;
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return Number.MAX_SAFE_INTEGER;
+}
+
+function compareVersionTime(left: SavedLineageVersion, right: SavedLineageVersion): number {
+  return timestamp(left.archivedAt, left.sourceModified, left.fileCreatedAt) -
+    timestamp(right.archivedAt, right.sourceModified, right.fileCreatedAt) ||
+    (left.number ?? 0) - (right.number ?? 0) ||
+    timestamp(left.fileCreatedAt) - timestamp(right.fileCreatedAt) ||
+    left.label.localeCompare(right.label, "en", { numeric: true }) ||
+    (left.sha256 ?? "").localeCompare(right.sha256 ?? "") ||
+    (left.sourcePathHash ?? "").localeCompare(right.sourcePathHash ?? "");
+}
+
+/** Keep source indices so a review edit updates the same file in the input list. */
+export function orderSavedVersionsForReview(versions: readonly SavedLineageVersion[], useConfirmedOrder: boolean) {
+  const ordered = versions.map((version, index) => ({ version, index }));
+  if (!useConfirmedOrder && versions.some(version => version.source === "selected")) {
+    ordered.sort((a, b) => compareVersionTime(a.version, b.version));
+  }
+  return ordered;
+}
+
 /** The review input is one archive history, or a set of local files. */
 export function inferSavedVersionTimeline(versions: readonly SavedLineageVersion[], targets: readonly number[]): {
   entries: VersionBranchEntry[];

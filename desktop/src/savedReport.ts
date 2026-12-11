@@ -27,6 +27,7 @@ export interface SavedReportScope {
   review?: boolean;
   onlyPairs?: readonly (readonly [number, number])[];
   observationTimeline?: boolean;
+  confirmedDraftOrder?: boolean;
 }
 
 export interface SavedReportCandidate {
@@ -412,6 +413,7 @@ export class SavedReportAnalysis {
       return version.source === "archive" ? version.label.replace(/-[0-9a-f]{10}-s\d+\.docx$/iu, "") : version.label;
     }));
     return { title, lang, level: this.level, initial, range: scope.range, includeText, drafts, clips, threads, pairs,
-      ...(scope.observationTimeline ? { observationTimeline: true } : {}) };
+      ...(scope.observationTimeline ? { observationTimeline: true } : {}),
+      ...(scope.confirmedDraftOrder ? { confirmedDraftOrder: true } : {}) };
   }
 }
