@@ -129,23 +129,22 @@ npm と単体バイナリの公開コマンドを1つに統合しました。呼
 
 ## デスクトップアプリ
 
-デスクトップ版は次のインストーラーから入手できます。通常配布版と自動更新の配信対象は v0.3.0 です。
+デスクトップ版は次のインストーラーから入手できます。配布系統は1つで、公開されたものが最新版です。
 
 | バージョン | macOS (Apple Silicon / Intel 共通) | Windows (x64 / ARM64 共通) |
 |---|---|---|
-| [v0.3.0（通常配布）](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.3.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.3.0/Docx-Revision-Analyzer-0.3.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.3.0/Docx-Revision-Analyzer-Setup-0.3.0.exe) |
-| [v0.5.0（プレビュー・手動入手）](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| [最新版 v0.5.0](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
 
-v0.5.0 を手動でダウンロードすると、保存版の Word の変更履歴とコメントを横断検索し、当時の位置を確認できます。
+Windows 版には新しい版が自動更新で届きます (設定でオフにできます)。Mac 版は Developer ID の署名前のため自動更新が働きません。新しい版はこのページから入手し直してください。
 初回起動、原稿の準備、保存版の比較、HTML での共有は[デスクトップ版 利用マニュアル](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/)を参照してください。OneDrive / SharePoint の過去版の取り込みは[利用ガイド](usage.ja.md#デスクトップアプリ-プレビュー)にも記載しています。
 
 ソースからの起動は [desktop/README.md](../desktop/README.md)、パッケージの作成は [desktop/DISTRIBUTION.md](../desktop/DISTRIBUTION.md) を参照してください。
 
 ### macOS での初回起動
 
-v0.5.0 の macOS 版は、同梱ヘルパーを含めてアドホック署名済みです。Apple 公証は未実施です。
+macOS 版は、同梱ヘルパーを含めてアドホック署名済みです。Apple 公証は未実施です。
 
-1. v0.5.0 の DMG を開き、**Docx Revision Analyzer** を「アプリケーション」フォルダにドラッグします。
+1. DMG を開き、**Docx Revision Analyzer** を「アプリケーション」フォルダにドラッグします。
 2. 「アプリケーション」からアプリを開きます。起動できれば手順は完了です。開発元を確認できない、または Apple がアプリを確認できないという警告で起動が止まった場合は、警告を閉じます。
 3. 上の GitHub Releases のリンクから入手したアプリであることを確認し、「システム設定」→「プライバシーとセキュリティ」を開きます。「セキュリティ」までスクロールし、**Docx Revision Analyzer** の「このまま開く」を押します。
 4. 求められた場合は認証し、アプリを開くことを確認します。次回からは「アプリケーション」から通常どおり開けます。

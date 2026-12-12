@@ -36,7 +36,7 @@ its text are never sent anywhere (the app blocks all network access).
   embedded fonts replaced by the system's ([usage](../docs/usage.md#desktop-app-preview)). / 保存時のページ: フローの
   右の画面に、各列の時点で保存した版の実際のページ (PDF) を表示する (OneDrive か、ご自身で入れた LibreOffice で作る)
 
-## 開発版の既定動作と切り戻し
+## 既定で有効な比較・保全の動作と切り戻し
 
 保存版の比較と文書の保全に関する次の5項目は既定で有効です。設定に保存済みの選択は引き継がれます。
 

@@ -45,22 +45,33 @@ Notes:
 
 ## Releasing / リリースの手順
 
-1. Bump `desktop/package.json` `version` (e.g. `0.2.0`) and merge it to `main`.
+There is a single desktop release channel: no separate preview and regular releases. `main` becomes the next
+version, and every published `desktop-vX.Y.Z` is delivered by auto-update.
+デスクトップ版の配布系統は1つだけ (プレビューと通常配布を分けない)。`main` がそのまま次の版になり、公開した
+`desktop-vX.Y.Z` はすべて自動更新で配信される。
+
+1. Bump `desktop/package.json` `version` (e.g. `0.2.0`), update the download links in `README*.md` and
+   `docs/installation*.md` in the same pull request, and merge it to `main`.
 2. Tag and push: `git tag desktop-v0.2.0 && git push origin desktop-v0.2.0`.
 3. The workflow builds both platforms (each job only builds: `--publish never`), then one `release` job creates a
    single **draft** release for the tag and attaches every artifact and the `latest*.yml` files (their file names
    rewritten to absolute download URLs of this release by `desktop/scripts/update-feed.mjs`).
-   Check it (download, open on a clean machine), write the notes, and publish it. **Untick "Set as the latest
-   release"**: the repository's latest release should stay the library's `vX.Y.Z`.
+   Check it (download, open on a clean machine), write the notes, and publish it as a regular release. **Untick
+   "Set as a pre-release" and "Set as the latest release"**: the repository's latest release should stay the
+   library's `vX.Y.Z` (`gh release edit desktop-vX.Y.Z --draft=false --prerelease=false --latest=false`).
 4. Publishing it runs `.github/workflows/desktop-update-feed.yml`, which copies its `latest*.yml` into the
-   **`desktop-latest`** pre-release (created the first time). That is where installed apps look for updates.
+   **`desktop-latest`** pre-release (created the first time). That is where installed apps look for updates. A release
+   older than the version already in `desktop-latest` does not move it back.
 
-1. `desktop/package.json` の `version` を上げて `main` に入れる。
+1. `desktop/package.json` の `version` を上げ、同じ PR で `README*.md` と `docs/installation*.md` のダウンロードのリンクを
+   書き換えて `main` に入れる。
 2. タグ `desktop-vX.Y.Z` を push する。
 3. ワークフローが両方の OS の配布物を作り (各 OS のジョブは作るだけ)、最後のジョブがそのタグの**下書き**のリリースを
    1つ作って、配布物と `latest*.yml` (配布物の名前をこのリリースの絶対 URL に書き換えたもの) を添付する。中身を確かめ、
-   リリースノートを書いて公開する。**「Set as the latest release」は外す** (リポジトリの Latest はライブラリの `vX.Y.Z` のまま)。
+   リリースノートを書いて公開する。**「Set as a pre-release」と「Set as the latest release」は外す** (リポジトリの Latest は
+   ライブラリの `vX.Y.Z` のまま)。
 4. 公開すると `desktop-update-feed.yml` が、その `latest*.yml` を自動更新の参照先のプレリリース **`desktop-latest`** に置く。
+   参照先より古い版を公開しても、参照先は戻さない。
 
 Running the workflow manually (Actions → Desktop release → Run workflow) builds without publishing and keeps the
 artifacts on the run, which is useful for testing signing.

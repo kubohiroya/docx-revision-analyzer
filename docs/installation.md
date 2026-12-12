@@ -128,23 +128,22 @@ Existing settings filenames (such as `docx-revision-chart.yml`) and the analysis
 
 ## Desktop app
 
-Download the desktop app using the installers below. The regular release and the automatic update feed are on v0.3.0.
+Download the desktop app using the installers below. There is a single release channel; the version listed here is the latest.
 
 | Version | macOS (Apple Silicon / Intel) | Windows (x64 / ARM64) |
 |---|---|---|
-| [v0.3.0 (regular release)](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.3.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.3.0/Docx-Revision-Analyzer-0.3.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.3.0/Docx-Revision-Analyzer-Setup-0.3.0.exe) |
-| [v0.5.0 (manual prerelease download)](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| [Latest: v0.5.0](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
 
-Download v0.5.0 manually to search Word changes and comments across saved versions and open the passages they refer to.
+The Windows app installs new versions through automatic updates, which you can turn off in Settings. The Mac app is not yet signed with a Developer ID, so automatic updates do not work there. Download new versions from this page.
 The [desktop user manual](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/) covers first launch, Word file preparation, saved-version comparison, and HTML sharing. The [usage guide](usage.md#desktop-app-preview) also covers past-version import from OneDrive / SharePoint.
 
 To run from source, see [desktop/README.md](../desktop/README.md). For packaging instructions, see [desktop/DISTRIBUTION.md](../desktop/DISTRIBUTION.md).
 
 ### First launch on macOS
 
-The v0.5.0 macOS app and its bundled helpers are ad hoc signed. Apple has not notarized this build.
+The macOS app and its bundled helpers are ad hoc signed. Apple has not notarized this build.
 
-1. Open the v0.5.0 DMG and drag **Docx Revision Analyzer** into **Applications**.
+1. Open the DMG and drag **Docx Revision Analyzer** into **Applications**.
 2. Open the app from **Applications**. If it opens, setup is complete. If macOS blocks it because the developer cannot be verified or Apple cannot check the app, dismiss the alert.
 3. For the app downloaded from GitHub Releases above, go to **System Settings → Privacy & Security**. Scroll to **Security** and click **Open Anyway** for **Docx Revision Analyzer**.
 4. Authenticate if prompted and confirm opening the app. You can then open the app as usual from **Applications**.
