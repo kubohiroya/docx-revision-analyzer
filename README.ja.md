@@ -5,14 +5,14 @@
 
 ## デスクトップ版をダウンロード
 
-| お使いのパソコン | 最新版 v0.5.0 |
+| お使いのパソコン | 最新版 v0.6.0 |
 |---|---|
-| macOS (Apple Silicon / Intel 共通) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) |
-| Windows (x64 / ARM64 共通) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| macOS (Apple Silicon / Intel 共通) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-0.6.0-universal.dmg) |
+| Windows (x64 / ARM64 共通) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-Setup-0.6.0.exe) |
 
 .docx を開くかドロップして使えます。Node.js やコマンドラインの操作は不要です。
 保存版の比較、保存版に残る Word の変更履歴やコメントの横断検索、OneDrive / SharePoint の過去版の取り込みができます。
-[リリースノート](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) · [インストールガイド](docs/installation.ja.md#デスクトップアプリ)
+[リリースノート](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.6.0) · [インストールガイド](docs/installation.ja.md#デスクトップアプリ)
 デスクトップ版は1つの系統で配布します。Windows 版には新しい版が自動更新で届きます。Mac 版は Developer ID の署名前のため自動更新が働かず、新しい版を手動で入れ直します。
 
 デスクトップ版 利用マニュアルでは、原稿の準備、保存版の比較、履歴検索、HTML での共有を手順ごとに説明します。 [日本語](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/) · [English](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/)

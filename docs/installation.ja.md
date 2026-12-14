@@ -133,10 +133,10 @@ npm と単体バイナリの公開コマンドを1つに統合しました。呼
 
 | バージョン | macOS (Apple Silicon / Intel 共通) | Windows (x64 / ARM64 共通) |
 |---|---|---|
-| [最新版 v0.5.0](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| [最新版 v0.6.0](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.6.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-0.6.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-Setup-0.6.0.exe) |
 
 Windows 版には新しい版が自動更新で届きます (設定でオフにできます)。Mac 版は Developer ID の署名前のため自動更新が働きません。新しい版はこのページから入手し直してください。
-初回起動、原稿の準備、保存版の比較、HTML での共有は[デスクトップ版 利用マニュアル](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/)を参照してください。OneDrive / SharePoint の過去版の取り込みは[利用ガイド](usage.ja.md#デスクトップアプリ-プレビュー)にも記載しています。
+初回起動、原稿の準備、保存版の比較、HTML での共有は[デスクトップ版 利用マニュアル](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/)を参照してください。OneDrive / SharePoint の過去版の取り込みは[利用ガイド](usage.ja.md#デスクトップアプリ)にも記載しています。
 
 ソースからの起動は [desktop/README.md](../desktop/README.md)、パッケージの作成は [desktop/DISTRIBUTION.md](../desktop/DISTRIBUTION.md) を参照してください。
 
