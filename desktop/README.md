@@ -33,7 +33,7 @@ its text are never sent anywhere (the app blocks all network access).
   フォルダの一括処理で、改ざんの痕跡がある図には警告を付け、名前に `-tampered` を付ける
 - Saved pages: the flow's right pane can show the real pages (PDF) of the version saved at each column — converted by
   OneDrive or by your own LibreOffice (not bundled), with images reduced and, for horizontal-only documents, the
-  embedded fonts replaced by the system's ([usage](../docs/usage.md#desktop-app-preview)). / 保存時のページ: フローの
+  embedded fonts replaced by the system's ([usage](../docs/usage.md#desktop-app)). / 保存時のページ: フローの
   右の画面に、各列の時点で保存した版の実際のページ (PDF) を表示する (OneDrive か、ご自身で入れた LibreOffice で作る)
 
 ## 既定で有効な比較・保全の動作と切り戻し

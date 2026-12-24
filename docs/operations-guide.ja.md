@@ -167,7 +167,7 @@ docx-revision-analyzer flow 提出物/ --template template.docx
 
 - 各提出物の隣に、チャート (`<名前>.svg`) とフロー (`<名前>-flow.svg`) ができます。痕跡が見つかった提出物の図には
   赤い枠の警告が付き、ファイル名の末尾が `-tampered` になります (`<名前>-tampered.svg`)。
-- コマンドラインを使わない場合は、[デスクトップアプリ](usage.ja.md#デスクトップアプリ-プレビュー)にフォルダをドロップするか、
+- コマンドラインを使わない場合は、[デスクトップアプリ](usage.ja.md#デスクトップアプリ)にフォルダをドロップするか、
   Teams の課題の提出物が集まる SharePoint のフォルダのリンクを開きます。一覧 (`summary.csv`・`index.html`) も作ります。
 - 区切りごとに提出させている場合は、[`docx-revision-analyzer snapshot`](usage.ja.md#4-docx-revision-analyzer-snapshot--区切りごとの提出の保管と通し解析)
   で保管します。

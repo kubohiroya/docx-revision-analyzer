@@ -182,7 +182,7 @@ docx-revision-analyzer flow submissions/ --template template.docx
 
 - A chart (`<name>.svg`) and a flow (`<name>-flow.svg`) are written next to each submission. Figures of submissions
   with traces get a red-bordered warning and a name ending in `-tampered` (`<name>-tampered.svg`).
-- Without the command line, drop the folder onto the [desktop app](usage.md#desktop-app-preview), or open the link
+- Without the command line, drop the folder onto the [desktop app](usage.md#desktop-app), or open the link
   to the SharePoint folder where a Teams assignment's submissions are collected. It also writes an index
   (`summary.csv`, `index.html`).
 - If writers hand in at each sprint, archive the submissions with

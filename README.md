@@ -5,14 +5,14 @@ English | [日本語](./README.ja.md)
 
 ## Download the desktop app
 
-| Your computer | Latest version v0.5.0 |
+| Your computer | Latest version v0.6.0 |
 |---|---|
-| macOS (Apple Silicon / Intel) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) |
-| Windows (x64 / ARM64) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| macOS (Apple Silicon / Intel) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-0.6.0-universal.dmg) |
+| Windows (x64 / ARM64) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-Setup-0.6.0.exe) |
 
 Open or drop a .docx to use the app. It runs without Node.js or the command line.
 Compare saved versions, search them for past Word changes and comments, and import versions from OneDrive / SharePoint.
-[Release notes](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) · [Installation guide](docs/installation.md#desktop-app)
+[Release notes](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.6.0) · [Installation guide](docs/installation.md#desktop-app)
 The desktop app has a single release channel. The Windows app installs new versions through automatic updates. The Mac app is not yet signed with a Developer ID, so automatic updates do not work there; download each new version manually.
 
 The desktop user manual covers preparing Word files, comparing saved versions, searching history, and sharing HTML reports. [English](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/) · [日本語](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/)

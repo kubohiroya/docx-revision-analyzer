@@ -132,10 +132,10 @@ Download the desktop app using the installers below. There is a single release c
 
 | Version | macOS (Apple Silicon / Intel) | Windows (x64 / ARM64) |
 |---|---|---|
-| [Latest: v0.5.0](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.5.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-0.5.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.5.0/Docx-Revision-Analyzer-Setup-0.5.0.exe) |
+| [Latest: v0.6.0](https://github.com/kubohiroya/docx-revision-analyzer/releases/tag/desktop-v0.6.0) | [DMG](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-0.6.0-universal.dmg) | [EXE](https://github.com/kubohiroya/docx-revision-analyzer/releases/download/desktop-v0.6.0/Docx-Revision-Analyzer-Setup-0.6.0.exe) |
 
 The Windows app installs new versions through automatic updates, which you can turn off in Settings. The Mac app is not yet signed with a Developer ID, so automatic updates do not work there. Download new versions from this page.
-The [desktop user manual](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/) covers first launch, Word file preparation, saved-version comparison, and HTML sharing. The [usage guide](usage.md#desktop-app-preview) also covers past-version import from OneDrive / SharePoint.
+The [desktop user manual](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/) covers first launch, Word file preparation, saved-version comparison, and HTML sharing. The [usage guide](usage.md#desktop-app) also covers past-version import from OneDrive / SharePoint.
 
 To run from source, see [desktop/README.md](../desktop/README.md). For packaging instructions, see [desktop/DISTRIBUTION.md](../desktop/DISTRIBUTION.md).
 

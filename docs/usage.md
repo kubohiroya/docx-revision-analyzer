@@ -19,7 +19,7 @@ Use `docx-revision-analyzer --help` for the command list, and `docx-revision-ana
 - [When timestamps are missing (`--preserve-history`)](#when-timestamps-are-missing---preserve-history)
 - [Settings file](#settings-file)
 - [Language](#language)
-- [Desktop app (preview)](#desktop-app-preview)
+- [Desktop app](#desktop-app)
   - [Saved-version branch timeline](#saved-version-branch-timeline)
   - [Export a saved-version comparison as HTML](#export-a-saved-version-comparison-as-html)
 
@@ -519,7 +519,9 @@ Messages, help, and the figures are shown in English or Japanese. The language i
 
 Anything other than Japanese falls back to English. The macOS drag-and-drop apps follow the macOS language setting.
 
-## Desktop app (preview)
+<a id="desktop-app-preview"></a>
+
+## Desktop app
 
 [`desktop/`](../desktop/) contains a desktop app (Electron) for people who don't use the command line: open or drop a
 .docx to see the chart, the flow and the highlighted insertions. Analysis runs locally and the analysis window blocks
@@ -591,10 +593,6 @@ Settings). They are not put next to the document, so they are not shared with co
 Watching is meant for keeping an eye on your own document, not for constantly monitoring other people's. No replies
 are written to documents opened from a URL (they are opened with read-only access).
 
-See [Export a saved-version comparison as HTML](#export-a-saved-version-comparison-as-html) for steps by version.
-The **Versions in scope** table, the `--versions` option, per-version charts and flows, search and date filters, and the
-[branch timeline](#saved-version-branch-timeline) are available in the v0.4.1 and later prereleases.
-
 **Compare saved versions**: Open **Saved versions**.
 Select **Choose DOCX files** or **Choose folders** to open the **Versions in scope** table. Folders are scanned recursively
 for DOCX files. You can also drop multiple paths on the window or drop a file or folder on the **Saved versions** tab.
@@ -610,7 +608,7 @@ locally archived saves, select **Use the open document’s saved record**, then 
 
 Choose a pair of versions and switch between paragraphs and sentences. Select a relationship to see the source and
 target passages, what changed and the evidence for the match. The related occurrences let you follow the passage
-through earlier and later versions. The preview also shows clear examples of splits, merges, and possible copies
+through earlier and later versions. The comparison also shows clear examples of splits, merges, and possible copies
 or reappearances. Repeated passages or competing matches can remain uncertain.
 
 **Word comments in the comparison**: Choose a passage to see its recorded threads under **Word comments on related
@@ -623,16 +621,16 @@ Use **Word comments by version** to browse all threads in a particular save, inc
 cross-version correspondence cannot be established. If an archived DOCX is missing, the app can show a comment and
 its recorded excerpt when the log identifies that version.
 
-The preview compares visible body paragraphs and headings, including documents without Track Changes. File modification
+The comparison covers visible body paragraphs and headings, including documents without Track Changes. File modification
 and archive times describe the available versions. They cannot identify the time of an individual edit or reveal writing
 that appeared and disappeared between saves. Gaps and unreadable saves are marked. The comparison reads each available
 version locally.
 
-**Search saved history (v0.5.0 or later)**: Open “Search saved history” from Saved versions or Review changes and comments. Search the selected versions or path for recorded insertions, deletions, moves, comments, replies, and quotations. If an earlier version still contains a tracked edit, it appears even when accepting it left the visible text unchanged. Use “Show source” to inspect the original range or thread. Expand a thread result to open the matching comments or replies from each observed version. Returning to the same comparison and scope preserves your filters and selected result. A resolved thread records a Word status. “No longer observed” means the entry was not found in the next readable version and gives no cause for its absence.
+**Search saved history**: Open “Search saved history” from Saved versions or Review changes and comments. Search the selected versions or path for recorded insertions, deletions, moves, comments, replies, and quotations. If an earlier version still contains a tracked edit, it appears even when accepting it left the visible text unchanged. Use “Show source” to inspect the original range or thread. Expand a thread result to open the matching comments or replies from each observed version. Returning to the same comparison and scope preserves your filters and selected result. A resolved thread records a Word status. “No longer observed” means the entry was not found in the next readable version and gives no cause for its absence.
 
 From a search result, you can look for the corresponding place in a later version. For files selected manually, put them in order and choose Compare, or select a branch path in the review window. The app shows the original range separately from any proposed location and withholds a match across gaps or unreadable versions. Change extraction and location matching cover body paragraphs and headings. Expand the version list in the search view to see whether the index could read each version and which areas, such as tables or formatting changes, are outside its scope. The app displays Word timestamps separately from version timestamps. Results are limited to the versions and observations you could read.
 
-**Import OneDrive / SharePoint versions (v0.5.0 or later)**: Open a document from its URL. In Saved versions, choose “Import cloud versions” and select the versions to retrieve. Imported files are stored in the app data folder and reused in later comparisons and searches. Available history depends on the service's settings and retention period. Failed versions show a reason, and retrieved versions can still be compared. The version date comes from the cloud service, and the retrieval date is when the app first saved that version locally. The app preserves the order of the service's list. Skipped or unavailable versions leave gaps. The copy you opened is shown separately, with a gap because its position in that list is unverified. Saved-version comparison, indexing, search, location matching, and cloud import are on by default. To turn off a history feature, clear its setting and restart the app.
+**Import OneDrive / SharePoint versions**: Open a document from its URL. In Saved versions, choose “Import cloud versions” and select the versions to retrieve. Imported files are stored in the app data folder and reused in later comparisons and searches. Available history depends on the service's settings and retention period. Failed versions show a reason, and retrieved versions can still be compared. The version date comes from the cloud service, and the retrieval date is when the app first saved that version locally. The app preserves the order of the service's list. Skipped or unavailable versions leave gaps. The copy you opened is shown separately, with a gap because its position in that list is unverified. Saved-version comparison, indexing, search, location matching, and cloud import are on by default. To turn off a history feature, clear its setting and restart the app.
 
 **Review changes and comments**: After comparing, open **Review changes and comments**. In **Versions in scope**, choose
 versions using the filenames, dates, sizes, and visible text and heading counts. All loaded versions are selected initially.
@@ -709,7 +707,7 @@ Word closes the document or after the idle gap; those of any other version when 
 
 ### Saved-version branch timeline
 
-In v0.4.1 and later, **Review changes and comments** shows **Version branches** by default. Turn off
+**Review changes and comments** shows **Version branches** by default. Turn off
 **Compare along inferred branches (preview)** in Settings to hide the timeline and use chronological comparison. The app
 remembers an explicit off setting after restart.
 
@@ -729,47 +727,18 @@ the selected path unavailable, choose a path again before opening the preview.
 
 ### Export a saved-version comparison as HTML
 
-#### Export in the v0.4.1 and later prereleases
-
-The screenshots use a development build.
-
 1. In **Saved versions**, select **Choose DOCX files** or **Choose folders**.
 
-   ![Development build Saved versions tab with file and folder buttons](images/html-export/en-comparison.png)
+   ![Saved versions tab with file and folder buttons](images/html-export/en-comparison.png)
 
 2. Confirm the files under **Versions in scope**. To export changes from a particular branch or interval, select it using the
    [branch timeline](#saved-version-branch-timeline). In **Change list**, review the passages and check **Export** on the rows to
    include. Use the filter button to open search. The heading shows the matched and total counts.
 
-   ![Development build review with chart thumbnails, one matching change out of three, and colored edit counts](images/html-export/en-review.png)
+   ![Review with chart thumbnails, one matching change out of three, and colored edit counts](images/html-export/en-review.png)
 
 3. Open **HTML preview** to check the exported versions and changes, then select **Save HTML…**.
 
-   ![Development build HTML preview showing two changes across three versions and the Save HTML button](images/html-export/en-preview.png)
+   ![HTML preview showing two changes across three versions and the Save HTML button](images/html-export/en-preview.png)
 
-#### Enable and run the comparison in v0.3.0 and v0.4.0
-
-1. Open **Saved versions** at the top of the desktop app.
-2. In **Saved versions**, select **Choose DOCX files** and pick at least two saved versions of the same document. Use the arrows to order them from earliest to latest, then select **Compare**. For versions archived while watching a document, open that document and choose **Use the open document’s saved record** before comparing.
-
-#### Export in the v0.4.0 prerelease
-
-1. Select **Review changes and comments** above the comparison results.
-
-2. In **Versions to compare**, confirm the two selected versions or click filenames to change the selection. In **Version changes**, click a row's title to inspect the before and after text. Check **Export** at the right of each row you want to save.
-3. To set how much text goes into the file, open **Text range** in **Before and after the change** and set **Maximum text range to export**.
-
-4. Select **HTML preview** at the top. Review the included versions, changes, and comments. Open **Text range** and move the slider all the way to the right to inspect the full exported excerpt. Select **Review and comments** to revise your selection.
-5. Select **Save HTML…** and choose the file name and location.
-
-The standalone HTML includes the two selected versions, excerpts for checked changes, and related Word comments, replies, tags,
-reference links, and deleted threads. Its heading comes from the filenames' common part. The file opens offline in a browser.
-
-**Text range** starts at about 200 characters. **Full page** includes the page's body text and headings. If Word's pagination
-information is incomplete, the app marks estimated pages. If it cannot find the page boundaries, it shows an excerpt.
-
-#### Export in v0.3.0
-
-1. Select **Export HTML** above the comparison results.
-2. Choose the content to save under **Drafts to share** and **Changes to share**. Use **Include in the report** to set the text range or include Word comments.
-3. Select **Preview what readers receive**, then **Save HTML…** and choose a location. The app saves the selected content as a single local HTML file.
+For a step-by-step walkthrough with sample drafts, see the [desktop user manual](https://kubohiroya.github.io/docx-revision-analyzer/desktop-manual/en/#export-content).
