@@ -32,7 +32,7 @@
 | ファイル | 役割 |
 |---|---|
 | `desktop/electron-builder.config.cjs` | `publish` (generic、`desktop-latest`)、空白の無い `artifactName` |
-| `.github/workflows/desktop-release.yml` | タグ `desktop-v*` で配布物を作り、**下書きのリリースを1つ**作って添付する (各 OS のジョブは `--publish never`) |
+| `.github/workflows/desktop-release.yml` | タグ `desktop-v*` の push、または手動実行で `version` を指定したとき (`main` の先頭にタグを作る) に、配布物を作り、**下書きのリリースを1つ**作って添付する (各 OS のジョブは `--publish never`) |
 | `.github/workflows/desktop-update-feed.yml` | `desktop-v*` のリリースを公開したとき (プレリリース指定の有無は問わない。参照先より古い版では動かさない)、または手動実行で指定したタグで、`latest*.yml` を `desktop-latest` に置く |
 | `desktop/scripts/update-feed.mjs` | `latest*.yml` の `url` / `path` を絶対 URL に書き換える (何度実行しても同じ結果) |
 
@@ -41,8 +41,14 @@
 1. `desktop/` で `npm version X.Y.Z --no-git-tag-version` を実行し (`package.json` と `package-lock.json`)、同じ PR で
    `README.md` / `README.ja.md` / `docs/installation.md` / `docs/installation.ja.md` のダウンロードのリンクを X.Y.Z に
    書き換えて、`main` に入れる。リンクは公開まで 404 になるので、マージしたらすぐ次の手順に進む。
-2. `main` のマージコミットにタグ `desktop-vX.Y.Z` を付けて push する。タグと `desktop/package.json` のバージョンが
-   違うとワークフローが止まる。
+2. `main` のマージコミットにタグ `desktop-vX.Y.Z` を付ける。次のどちらかで行う。タグと `desktop/package.json` のバージョンが
+   違うとワークフローが止まる (手動実行ではタグを作る前に止まる)。
+   - GitHub の画面: Actions →「Desktop release」→「Run workflow」で、ブランチを `main`、`version` を `X.Y.Z` にして実行する
+     (`main` の先頭にタグを作り、そのまま配布物と下書きを作る。`main` の先頭がマージコミットであることを先に確かめる)。
+     コマンドなら `gh workflow run desktop-release.yml --ref main -f version=X.Y.Z`
+   - git: `git tag desktop-vX.Y.Z <マージコミット> && git push origin desktop-vX.Y.Z`
+   - リリースの作成画面 (Draft a new release) でタグを作らない。下書きではタグができず、公開するとタグより先にリリースが
+     公開され、配布物が添付されない。
 3. `desktop-release.yml` の完了を待ち、下書きを確かめる。
    - 下書きが**1つだけ**で、タグが `desktop-vX.Y.Z` であること (`v` だけのタグ `vX.Y.Z` が作られていないこと)
    - 配布物の名前に空白や「.」への置き換えが無いこと (`Docx-Revision-Analyzer-X.Y.Z-…`)。dmg / mac の zip / Windows の
@@ -77,7 +83,7 @@
 ### やり直し
 
 - 下書きの段階なら作り直せる: `gh release delete desktop-vX.Y.Z --yes --cleanup-tag` で下書きとタグを消し、`main` で
-  タグを付け直して push する。公開済みのリリースは消さず、新しい版で直す。
+  タグを付け直す (手順2のどちらかで)。公開済みのリリースは消さず、新しい版で直す。
 - `desktop-latest` を作り直したいときは、「Desktop update feed」を手動実行する (無ければ作る)。
 
 ## ライブラリ・CLI のリリース (参考)

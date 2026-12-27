@@ -52,7 +52,14 @@ version, and every published `desktop-vX.Y.Z` is delivered by auto-update.
 
 1. Bump `desktop/package.json` `version` (e.g. `0.2.0`), update the download links in `README*.md` and
    `docs/installation*.md` in the same pull request, and merge it to `main`.
-2. Tag and push: `git tag desktop-v0.2.0 && git push origin desktop-v0.2.0`.
+2. Tag the merge commit, either way:
+   - On GitHub: Actions → Desktop release → Run workflow on `main` with `version` set to `0.2.0`. The workflow creates
+     the tag `desktop-v0.2.0` on the tip of `main` (after checking `desktop/package.json`) and goes on to build the
+     draft. (`gh workflow run desktop-release.yml --ref main -f version=0.2.0`)
+   - With git: `git tag desktop-v0.2.0 && git push origin desktop-v0.2.0`.
+
+   Don't create the tag from GitHub's "Draft a new release" page: a draft creates no tag, and publishing it would
+   publish the release before the artifacts are attached.
 3. The workflow builds both platforms (each job only builds: `--publish never`), then one `release` job creates a
    single **draft** release for the tag and attaches every artifact and the `latest*.yml` files (their file names
    rewritten to absolute download URLs of this release by `desktop/scripts/update-feed.mjs`).
@@ -65,7 +72,9 @@ version, and every published `desktop-vX.Y.Z` is delivered by auto-update.
 
 1. `desktop/package.json` の `version` を上げ、同じ PR で `README*.md` と `docs/installation*.md` のダウンロードのリンクを
    書き換えて `main` に入れる。
-2. タグ `desktop-vX.Y.Z` を push する。
+2. マージコミットにタグ `desktop-vX.Y.Z` を付ける。GitHub の画面なら Actions →「Desktop release」→「Run workflow」で、
+   ブランチを `main`、`version` を `X.Y.Z` にして実行する (`main` の先頭にタグを作り、そのまま下書きまで作る)。git なら
+   `git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z`。リリースの作成画面 (Draft a new release) ではタグを作らない。
 3. ワークフローが両方の OS の配布物を作り (各 OS のジョブは作るだけ)、最後のジョブがそのタグの**下書き**のリリースを
    1つ作って、配布物と `latest*.yml` (配布物の名前をこのリリースの絶対 URL に書き換えたもの) を添付する。中身を確かめ、
    リリースノートを書いて公開する。**「Set as a pre-release」と「Set as the latest release」は外す** (リポジトリの Latest は
@@ -73,8 +82,9 @@ version, and every published `desktop-vX.Y.Z` is delivered by auto-update.
 4. 公開すると `desktop-update-feed.yml` が、その `latest*.yml` を自動更新の参照先のプレリリース **`desktop-latest`** に置く。
    参照先より古い版を公開しても、参照先は戻さない。
 
-Running the workflow manually (Actions → Desktop release → Run workflow) builds without publishing and keeps the
+Running the workflow manually with `version` left empty builds without creating a tag or a release and keeps the
 artifacts on the run, which is useful for testing signing.
+`version` を空にして手動実行すると、タグも下書きも作らず、配布物を Actions の成果物として残す (署名の確認などに使う)。
 
 Library releases (npm) are separate and keep using plain `vX.Y.Z` tags.
 
