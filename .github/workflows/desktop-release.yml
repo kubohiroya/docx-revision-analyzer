@@ -5,7 +5,10 @@
 #  - 自動更新の情報 (latest*.yml) の配布物の名前は、そのリリースのダウンロード用の絶対 URL に書き換えておく。
 #    下書きを公開すると、desktop-update-feed.yml が自動更新の参照先 (プレリリース desktop-latest) にこれを置く
 #  - デスクトップ版の配布系統は1つだけ (プレビューと通常配布を分けない)。公開したすべての desktop-v* が自動更新で配信される
-#  - 手動実行 (workflow_dispatch) では公開せず、配布物を Actions の成果物として残す
+#  - 手動実行 (workflow_dispatch) で version (例 0.6.0) を指定すると、main の先頭にタグ desktop-vX.Y.Z を作り、
+#    タグを push したときと同じく配布物を作って下書きのリリースを作る (GitHub の画面だけでリリースするため)。
+#    GITHUB_TOKEN で作ったタグは別のワークフローを起動しないので、二重には動かない
+#  - version を空にした手動実行では、タグも下書きも作らず、配布物を Actions の成果物として残す (署名の確認などに使う)
 # macOS で配布用証明書を指定しない場合はアドホック署名する。配布用署名と公証の Secrets は desktop/DISTRIBUTION.md を参照。
 name: Desktop release
 
@@ -13,12 +16,55 @@ on:
   push:
     tags: ["desktop-v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Desktop version to release (e.g. 0.6.0). Run on main; creates tag desktop-vX.Y.Z and a draft release. Leave empty to build only."
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
+  prepare:
+    # リリースするタグを決める (タグの push ならそのタグ、手動実行で version を指定したらタグを作る、それ以外は空)
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        name: Decide (and create) the release tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          pkg=$(node -p "require('./desktop/package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/desktop-v* ]]; then
+            tag="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ -n "$VERSION" ]; then
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "version must look like X.Y.Z: $VERSION"; exit 1; }
+            [ "$GITHUB_REF" = refs/heads/main ] || { echo "run this workflow on main (not $GITHUB_REF)"; exit 1; }
+            tag="desktop-v$VERSION"
+            # タグを作る前に、desktop/package.json の版と合っているか確かめる
+            test "desktop-v$pkg" = "$tag" || { echo "tag $tag != desktop-v$pkg (desktop/package.json)"; exit 1; }
+            if existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha 2>/dev/null); then
+              # 同じコミットを指すタグなら再実行として使う。別のコミットなら止める
+              [ "$existing" = "$GITHUB_SHA" ] || { echo "tag $tag already exists on $existing"; exit 1; }
+              echo "tag $tag already exists on $GITHUB_SHA"
+            else
+              gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --jq .ref
+            fi
+          else
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test "desktop-v$pkg" = "$tag" || { echo "tag $tag != desktop-v$pkg (desktop/package.json)"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
@@ -36,13 +82,6 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: desktop
-      - name: Check that the tag matches desktop/package.json
-        if: startsWith(github.ref, 'refs/tags/desktop-v')
-        shell: bash
-        working-directory: desktop
-        run: |
-          v=$(node -p "require('./package.json').version")
-          test "desktop-v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != desktop-v$v"; exit 1; }
       - run: npm run build
         working-directory: desktop
       - name: Write the App Store Connect API key
@@ -93,10 +132,12 @@ jobs:
           if-no-files-found: error
 
   release:
-    # タグ desktop-v* のときだけ: 下書きのリリースを1つ作り、すべての配布物を添付する
-    if: startsWith(github.ref, 'refs/tags/desktop-v')
-    needs: build
+    # リリースするタグがあるときだけ: 下書きのリリースを1つ作り、すべての配布物を添付する
+    if: needs.prepare.outputs.tag != ''
+    needs: [prepare, build]
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -111,14 +152,14 @@ jobs:
           find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' -o -name '*.blockmap' -o -name 'latest*.yml' \) \
             -exec cp {} dist-release/ \;
           # 自動更新の情報の配布物の名前を、このリリースのダウンロード用の絶対 URL にする
-          node desktop/scripts/update-feed.mjs "$GITHUB_REF_NAME" dist-release/latest*.yml --repo "$GITHUB_REPOSITORY"
+          node desktop/scripts/update-feed.mjs "$TAG" dist-release/latest*.yml --repo "$GITHUB_REPOSITORY"
           ls -l dist-release
       - name: Create the draft release (or add to the existing draft)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="$GITHUB_REF_NAME"
+          tag="$TAG"
           version="${tag#desktop-v}"
           if state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
             # 公開済みのリリースは書き換えない
