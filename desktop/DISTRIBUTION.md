@@ -51,7 +51,8 @@ version, and every published `desktop-vX.Y.Z` is delivered by auto-update.
 `desktop-vX.Y.Z` はすべて自動更新で配信される。
 
 1. Bump `desktop/package.json` `version` (e.g. `0.2.0`), update the download links in `README*.md` and
-   `docs/installation*.md` in the same pull request, and merge it to `main`.
+   `docs/installation*.md`, add the release notes `docs/releases/desktop-v0.2.0.md` (Japanese and English) in the same
+   pull request, and merge it to `main`. The workflow uses that file as the body of the draft.
 2. Tag the merge commit, either way:
    - On GitHub: Actions → Desktop release → Run workflow on `main` with `version` set to `0.2.0`. The workflow creates
      the tag `desktop-v0.2.0` on the tip of `main` (after checking `desktop/package.json`) and goes on to build the
@@ -63,21 +64,24 @@ version, and every published `desktop-vX.Y.Z` is delivered by auto-update.
 3. The workflow builds both platforms (each job only builds: `--publish never`), then one `release` job creates a
    single **draft** release for the tag and attaches every artifact and the `latest*.yml` files (their file names
    rewritten to absolute download URLs of this release by `desktop/scripts/update-feed.mjs`).
-   Check it (download, open on a clean machine), write the notes, and publish it as a regular release. **Untick
-   "Set as a pre-release" and "Set as the latest release"**: the repository's latest release should stay the
-   library's `vX.Y.Z` (`gh release edit desktop-vX.Y.Z --draft=false --prerelease=false --latest=false`).
+   Check it (download, open on a clean machine) and its notes, then publish **that draft** (open it from the releases
+   list and click Edit; never publish from the "Draft a new release" page, which makes a second release for the same
+   tag without artifacts) as a regular release. **Untick "Set as a pre-release" and "Set as the latest release"**: the
+   repository's latest release should stay the library's `vX.Y.Z`
+   (`gh release edit desktop-vX.Y.Z --draft=false --prerelease=false --latest=false`).
 4. Publishing it runs `.github/workflows/desktop-update-feed.yml`, which copies its `latest*.yml` into the
    **`desktop-latest`** pre-release (created the first time). That is where installed apps look for updates. A release
    older than the version already in `desktop-latest` does not move it back.
 
 1. `desktop/package.json` の `version` を上げ、同じ PR で `README*.md` と `docs/installation*.md` のダウンロードのリンクを
-   書き換えて `main` に入れる。
+   書き換え、リリースノート `docs/releases/desktop-vX.Y.Z.md` (日本語と英語。下書きの本文になる) を加えて `main` に入れる。
 2. マージコミットにタグ `desktop-vX.Y.Z` を付ける。GitHub の画面なら Actions →「Desktop release」→「Run workflow」で、
    ブランチを `main`、`version` を `X.Y.Z` にして実行する (`main` の先頭にタグを作り、そのまま下書きまで作る)。git なら
    `git tag desktop-vX.Y.Z && git push origin desktop-vX.Y.Z`。リリースの作成画面 (Draft a new release) ではタグを作らない。
 3. ワークフローが両方の OS の配布物を作り (各 OS のジョブは作るだけ)、最後のジョブがそのタグの**下書き**のリリースを
-   1つ作って、配布物と `latest*.yml` (配布物の名前をこのリリースの絶対 URL に書き換えたもの) を添付する。中身を確かめ、
-   リリースノートを書いて公開する。**「Set as a pre-release」と「Set as the latest release」は外す** (リポジトリの Latest は
+   1つ作って、配布物と `latest*.yml` (配布物の名前をこのリリースの絶対 URL に書き換えたもの) を添付する。中身と本文を確かめ、
+   **その下書きの編集画面から**公開する (新しいリリースの作成画面から公開すると、同じタグで配布物の無いリリースが別にできる)。
+   **「Set as a pre-release」と「Set as the latest release」は外す** (リポジトリの Latest は
    ライブラリの `vX.Y.Z` のまま)。
 4. 公開すると `desktop-update-feed.yml` が、その `latest*.yml` を自動更新の参照先のプレリリース **`desktop-latest`** に置く。
    参照先より古い版を公開しても、参照先は戻さない。

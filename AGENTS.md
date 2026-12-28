@@ -40,7 +40,7 @@
 
 1. `desktop/` で `npm version X.Y.Z --no-git-tag-version` を実行し (`package.json` と `package-lock.json`)、同じ PR で
    `README.md` / `README.ja.md` / `docs/installation.md` / `docs/installation.ja.md` のダウンロードのリンクを X.Y.Z に
-   書き換えて、`main` に入れる。リンクは公開まで 404 になるので、マージしたらすぐ次の手順に進む。
+   書き換え、リリースノート `docs/releases/desktop-vX.Y.Z.md` (日本語と英語) を加えて、`main` に入れる。リンクは公開まで 404 になるので、マージしたらすぐ次の手順に進む。
 2. `main` のマージコミットにタグ `desktop-vX.Y.Z` を付ける。次のどちらかで行う。タグと `desktop/package.json` のバージョンが
    違うとワークフローが止まる (手動実行ではタグを作る前に止まる)。
    - GitHub の画面: Actions →「Desktop release」→「Run workflow」で、ブランチを `main`、`version` を `X.Y.Z` にして実行する
@@ -58,10 +58,13 @@
      URL であることを確かめる:
      `DRA_SMOKE_FILE=fixtures/flow-demo.docx DRA_SMOKE_OUT=<出力先> DRA_USER_DATA=<一時フォルダ> "<展開先>/Docx Revision Analyzer.app/Contents/MacOS/Docx Revision Analyzer"`
      (`smoke: ok` と `smoke: interaction ok` が出ればよい)
-4. 下書きにリリースノート (日本語と英語) を書く。
+4. 下書きの本文が `docs/releases/desktop-vX.Y.Z.md` になっていることを確かめる (ワークフローが入れる。ファイルが無いと仮の文が
+   入り、Actions に警告が出る)。直すときは下書きを編集する。
 5. **公開は利用者に確認してから**行う (外部に公開する操作のため)。プレリリースにせず、「Latest」にもしない:
    `gh release edit desktop-vX.Y.Z --draft=false --prerelease=false --latest=false`
-   (GitHub の画面で公開する場合は「Set as a pre-release」と「Set as the latest release」のチェックを外す)
+   (GitHub の画面で公開する場合は、リリースの一覧から**その下書きの編集画面**を開き、「Set as a pre-release」と
+   「Set as the latest release」のチェックを外して「Publish release」を押す。新しいリリースの作成画面
+   (`/releases/new`) からは公開しない。同じタグの別のリリースが配布物なしで公開され、「Latest」にもなる)
 6. 公開すると `desktop-update-feed.yml` が動く。完了後に確かめる。
    - `gh api repos/kubohiroya/docx-revision-analyzer/releases/latest --jq .tag_name` が、ライブラリの `vX.Y.Z` のままであること
    - `desktop-latest` がプレリリースで、`latest-mac.yml` / `latest.yml` の `version` が X.Y.Z であること
@@ -85,6 +88,14 @@
 - 下書きの段階なら作り直せる: `gh release delete desktop-vX.Y.Z --yes --cleanup-tag` で下書きとタグを消し、`main` で
   タグを付け直す (手順2のどちらかで)。公開済みのリリースは消さず、新しい版で直す。
 - `desktop-latest` を作り直したいときは、「Desktop update feed」を手動実行する (無ければ作る)。
+- 同じタグで配布物の無いリリースが別に公開された場合 (新しいリリースの作成画面から公開したときなど): そのリリースは
+  `desktop-latest` から指されていないので消してよい。同じタグのリリースが2つあると `gh release` ではどちらか決まらないので、
+  id で操作する (`gh api repos/kubohiroya/docx-revision-analyzer/releases --jq '.[]|[.id,.tag_name,.draft,(.assets|length)]|@tsv'`)。
+  1. 配布物の無い公開済みのリリースを消す (タグは残る): `gh api -X DELETE repos/…/releases/<id>`
+  2. 配布物の付いた下書きを公開する:
+     `gh api -X PATCH repos/…/releases/<id> -F draft=false -F prerelease=false -f make_latest=false`
+  3. 「Latest」をライブラリの `vX.Y.Z` に戻す: `gh api -X PATCH repos/…/releases/<id> -f make_latest=true`
+  4. 手順6を確かめる (2の公開で「Desktop update feed」が動く)。
 
 ## ライブラリ・CLI のリリース (参考)
 

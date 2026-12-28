@@ -161,12 +161,21 @@ jobs:
         run: |
           tag="$TAG"
           version="${tag#desktop-v}"
+          # リリースノートは docs/releases/desktop-vX.Y.Z.md (日本語と英語)。無ければ仮の文を入れ、下書きで書く
+          notes="docs/releases/$tag.md"
+          if [ -f "$notes" ]; then
+            cp "$notes" notes.md
+          else
+            echo "::warning::$notes not found; write the release notes in the draft"
+            echo "Desktop app $version. Write the release notes, check the files, then publish as a regular release (not a pre-release) without setting it as the latest release." > notes.md
+          fi
           if state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
             # 公開済みのリリースは書き換えない
             [ "$state" = "true" ] || { echo "release $tag is already published"; exit 1; }
             gh release upload "$tag" dist-release/* --clobber
+            [ ! -f "$notes" ] || gh release edit "$tag" --notes-file notes.md
           else
             gh release create "$tag" dist-release/* --draft --verify-tag \
               --title "Docx Revision Analyzer $version (desktop)" \
-              --notes "Desktop app $version. Write the release notes, check the files, then publish as a regular release (not a pre-release) without setting it as the latest release."
+              --notes-file notes.md
           fi
